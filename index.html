@@ -195,6 +195,28 @@
       overflow-y: auto;
     }
 
+    .ok-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .ok-dialog-box {
+      background: #ffffff;
+      max-width: 420px;
+      width: 100%;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      border-top: 4px solid #0d8a55;
+      text-align: center;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -390,9 +412,34 @@
       overflow-x: auto;
     }
 
-    /* स्क्रीन पर वॉटरमार्क नहीं दिखेगा — केवल प्रिंट में आगे व ऊपर दिखेगा */
-    .print-front-top-watermark {
-      display: none;
+    /* पूरे पेज पर बार-बार दिखने वाला डार्क वॉटरमार्क (प्लान लेने के बाद बंद) */
+    .repeat-watermark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 6;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: space-around;
+      justify-content: space-around;
+      opacity: 0.24;
+      user-select: none;
+    }
+
+    .repeat-watermark-word {
+      font-size: 22px;
+      font-weight: 900;
+      color: #000000;
+      transform: rotate(-25deg);
+      letter-spacing: 2px;
+      padding: 16px 24px;
+      white-space: nowrap;
+    }
+
+    body.plan-active-no-wm .repeat-watermark-layer,
+    body.no-watermark-mode .repeat-watermark-layer {
+      display: none !important;
     }
 
     .doc-inner { position: relative; z-index: 2; }
@@ -492,7 +539,7 @@
       padding-top: 5px;
     }
 
-    .sig-row { display: flex; justify-content: space-between; font-size: 9px; margin-top: 16px; }
+    .sig-row { display: flex; justify-content: flex-end; font-size: 9px; margin-top: 14px; }
 
     .print-bottom-credit {
       text-align: center;
@@ -520,7 +567,7 @@
 
     @media print {
       .large-slide-banner, .toolbar, .account-strip, .card-bar, .feb-alert-banner, .feb-bottom-box,
-      .modal-backdrop, #statusMsg, .tabs, .doc-header-actions, .software-footer,
+      .modal-backdrop, .ok-dialog-backdrop, #statusMsg, .tabs, .doc-header-actions, .software-footer,
       .round-loader-backdrop, .no-print, .row-edit-col {
         display: none !important;
       }
@@ -541,23 +588,20 @@
         padding: 0 !important;
       }
 
-      /* केवल प्रिंट में आगे व ऊपर (Front Top) डार्क वॉटरमार्क दिखेगा */
-      body.with-front-watermark .print-front-top-watermark {
-        display: block !important;
-        position: relative;
-        z-index: 9999;
-        text-align: center;
-        font-size: 20px;
-        font-weight: 900;
-        color: #000000;
-        border: 2px solid #000000;
-        background: rgba(255, 255, 255, 0.92);
-        padding: 4px 10px;
-        margin-bottom: 6px;
-        letter-spacing: 1.5px;
+      /* प्लान न होने पर पूरे पेज पर डार्क वॉटरमार्क बार-बार प्रिंट होगा */
+      body:not(.plan-active-no-wm):not(.no-watermark-mode) .repeat-watermark-layer {
+        display: flex !important;
+        opacity: 0.28 !important;
+      }
+      body:not(.plan-active-no-wm):not(.no-watermark-mode) .repeat-watermark-word {
+        color: #000000 !important;
+        font-size: 24px !important;
+        font-weight: 900 !important;
       }
 
-      body.no-watermark-mode .print-front-top-watermark {
+      /* प्लान सक्रिय होने या ₹10 पेमेंट के बाद प्रिंट में कोई वॉटरमार्क नहीं आएगा */
+      body.plan-active-no-wm .repeat-watermark-layer,
+      body.no-watermark-mode .repeat-watermark-layer {
         display: none !important;
       }
     }
@@ -578,19 +622,28 @@
     </div>
   </div>
 
-  <!-- शीर्ष टूलबार (Admin Verify बटन हटाया गया, Register और Login अलग-अलग) -->
+  <!-- स्पष्ट संदेश + OK बटन डायलॉग (Save / Update / Search के लिए) -->
+  <div class="ok-dialog-backdrop" id="okMessageDialog">
+    <div class="ok-dialog-box">
+      <div class="bold" id="okDialogTitle" style="font-size:15px; color:#0f294a; margin-bottom:6px;">सूचना</div>
+      <div id="okDialogBody" style="font-size:13px; color:#1e293b; line-height:1.4; margin-bottom:14px;"></div>
+      <button class="btn-save" style="padding:7px 22px;" onclick="closeOkDialog()">OK</button>
+    </div>
+  </div>
+
+  <!-- शीर्ष टूलबार -->
   <div class="toolbar">
     <div class="brand-block">
       <div class="toolbar-title">IFMIS Payslip, Form 16 &amp; Form 12C Portal</div>
       <div class="software-creator">Created by Rehli Technical Roshan Prajapati</div>
     </div>
     <div class="btn-group">
-      <button class="btn-light" onclick="openRegisterModal()">Register (नया खाता)</button>
-      <button class="btn-add" onclick="openLoginModal()">Login (लॉगिन)</button>
+      <button class="btn-light" onclick="openRegisterModal()">Register</button>
+      <button class="btn-add" onclick="openLoginModal()">Login</button>
       <button class="btn-feb" onclick="openPlanModal()">Plan / Upgrade</button>
       <button class="btn-save" onclick="guardedSaveToFirebase(false)">Save Data</button>
       <button class="btn-update" onclick="guardedSaveToFirebase(true)">Update Data</button>
-      <button class="btn-print" onclick="printWithWatermarkDirect('payslip')">Print (With Watermark)</button>
+      <button class="btn-print" onclick="printWithWatermarkDirect('payslip')">Print</button>
       <button class="btn-nowm" onclick="handleNoWatermarkPrintClick('payslip')">Print Without Watermark (₹10)</button>
     </div>
   </div>
@@ -610,7 +663,7 @@
     </div>
   </div>
 
-  <!-- 1A. REGISTER MODAL (अलग से नया रजिस्ट्रेशन — एक मोबाइल से एक ही बार) -->
+  <!-- 1A. REGISTER MODAL -->
   <div class="modal-backdrop" id="registerModal">
     <div class="modal-card">
       <div class="flex-row" style="border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
@@ -672,7 +725,7 @@
     </div>
   </div>
 
-  <!-- 1B. LOGIN MODAL (अलग से लॉगिन + Forgot Password व Hint) -->
+  <!-- 1B. LOGIN MODAL + FORGOT PASSWORD -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-card" style="max-width:440px;">
       <div class="flex-row" style="border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
@@ -689,7 +742,7 @@
           <label>पासवर्ड / PIN *</label>
           <input type="password" id="loginPassword" placeholder="पासवर्ड दर्ज करें" />
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="margin-bottom:12px;">
           <button type="button" class="btn-light" style="color:#b45309; padding:4px 6px; text-decoration:underline;" onclick="toggleForgotSection(true)">
             Forgot Password? (नाम व मोबाइल से रीसेट / हिंट देखें)
           </button>
@@ -700,7 +753,6 @@
         </div>
       </div>
 
-      <!-- Forgot Password & Hint Section -->
       <div id="forgotPasswordSection" class="hidden" style="margin-top:10px; background:#fffbeb; border:1px solid #f59e0b; border-radius:8px; padding:10px;">
         <div class="bold" style="font-size:13px; color:#92400e; margin-bottom:6px;">
           पासवर्ड रिकवरी (नाम व मोबाइल नंबर से)
@@ -710,12 +762,12 @@
           <input type="tel" id="fpMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
         </div>
         <div class="field-group" style="margin-bottom:7px;">
-          <label>रजिस्टर्ड नाम (नाम का हिस्सा या पूरा नाम) *</label>
+          <label>रजिस्टर्ड नाम *</label>
           <input type="text" id="fpName" placeholder="अपना रजिस्टर्ड नाम लिखें" />
         </div>
         <div style="margin-bottom:8px;">
           <button type="button" class="btn-feb" style="padding:5px 9px;" onclick="showPasswordHintByMobile()">पासवर्ड हिंट (Hint) देखें</button>
-          <span id="fpHintDisplay" style="font-size:12px; font-weight:700; color:#0f294a; margin-left:6px;"></span>
+          <div id="fpHintDisplay" style="font-size:12px; font-weight:700; color:#0f294a; margin-top:4px;"></div>
         </div>
         <div class="field-group" style="margin-bottom:9px;">
           <label>नया पासवर्ड सेट करें *</label>
@@ -733,7 +785,7 @@
   <div class="modal-backdrop" id="planModal">
     <div class="modal-card">
       <div class="flex-row" style="border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
-        <div class="bold" style="font-size:15px; color:#0f294a;">प्लान चुनें / अपग्रेड करें (1 वर्ष वैधता — वॉटरमार्क स्वतः हटेगा)</div>
+        <div class="bold" style="font-size:15px; color:#0f294a;">प्लान चुनें / अपग्रेड करें (1 वर्ष वैधता)</div>
         <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeModal('planModal')">✕</button>
       </div>
 
@@ -757,11 +809,8 @@
         </div>
 
         <div style="margin-top:12px; text-align:left;">
-          <label class="bold" style="font-size:12px;">भुगतान के बाद UTR / Reference Number दर्ज करें (एक UTR केवल 1 बार मान्य) *</label>
+          <label class="bold" style="font-size:12px;">भुगतान के बाद नया UTR / Reference Number दर्ज करें *</label>
           <input type="text" id="planUtrInput" placeholder="12-अंकों का नया UTR नंबर" style="width:100%; border:1px solid #64748b; padding:7px; margin-top:4px; font-weight:700;" />
-          <div style="font-size:11px; color:#475569; margin-top:4px;">
-            UTR सबमिट करते ही प्लान <b>तत्काल सक्रिय</b> होगा और वॉटरमार्क हट जाएगा। पेमेंट <b>Pending</b> रहेगा (यदि एडमिन रिजेक्ट करता है तो दोबारा प्लान लेना होगा)।
-          </div>
         </div>
 
         <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px;">
@@ -798,7 +847,7 @@
         </div>
 
         <div style="margin-top:12px; text-align:left;">
-          <label class="bold" style="font-size:12px;">₹10 भुगतान का नया UTR नंबर दर्ज करें (दोबारा उपयोग अमान्य) *</label>
+          <label class="bold" style="font-size:12px;">₹10 भुगतान का नया UTR नंबर दर्ज करें *</label>
           <input type="text" id="noWmUtrInput" placeholder="12-अंकों का नया UTR नंबर" style="width:100%; border:1px solid #64748b; padding:7px; margin-top:4px; font-weight:700;" />
         </div>
 
@@ -870,7 +919,7 @@
           </div>
           <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" onchange="handleExcelBrowse(event)" />
           <div style="font-size:11.5px; color:#475569; margin-top:6px;">
-            बिना प्लान के भी आप तुरंत Payslip, Form 16 और Form 12C देख सकते हैं।
+            फ़ाइल चुनते ही सत्र के अनुसार Payslip, Form 16 और Form 12C तैयार होंगे।
           </div>
         </div>
 
@@ -899,8 +948,8 @@
         <div class="controls-inline">
           <span class="bold" style="font-size:12px;">सत्र (Session):</span>
           <select id="sessionSelect" onchange="onSessionChange()" style="font-weight:700; background:#eff6ff;">
-            <option value="2025-2026" selected>2025-2026</option>
             <option value="2024-2025">2024-2025</option>
+            <option value="2025-2026" selected>2025-2026</option>
             <option value="2026-2027">2026-2027</option>
           </select>
 
@@ -980,21 +1029,30 @@
 
     <!-- 1. PAYSLIP CARD -->
     <div class="doc-card scalable-doc" id="cardPayslip">
+      <div class="repeat-watermark-layer" aria-hidden="true">
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+      </div>
+
       <div class="doc-inner">
         <div class="doc-header-actions">
           <span class="doc-badge">Annual Pay Slip (A4 Landscape)</span>
           <div class="btn-group">
             <button class="btn-save" onclick="guardedSaveToFirebase(false)">Save</button>
             <button class="btn-update" onclick="guardedSaveToFirebase(true)">Update</button>
-            <button class="btn-print" onclick="printWithWatermarkDirect('payslip')">Print (With Watermark)</button>
+            <button class="btn-print" onclick="printWithWatermarkDirect('payslip')">Print</button>
             <button class="btn-nowm" onclick="handleNoWatermarkPrintClick('payslip')">Print Without Watermark (₹10)</button>
           </div>
         </div>
 
         <div id="payslipArea">
-          <!-- केवल प्रिंट में आगे व ऊपर दिखने वाला वॉटरमार्क -->
-          <div class="print-front-top-watermark">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
-
           <div class="top-heading" id="lblHeading">OFFICE OF THE PRINCIPAL GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR M.P.</div>
           <div class="sub-heading" id="lblSubHeading">Annual Pay Details For Financial Year 2025-2026</div>
           <div class="fy-bar">
@@ -1099,19 +1157,28 @@
 
     <!-- 2. FORM 16 CARD -->
     <div class="doc-card scalable-doc" id="cardForm16">
+      <div class="repeat-watermark-layer" aria-hidden="true">
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+      </div>
+
       <div class="doc-inner">
         <div class="doc-header-actions">
           <span class="doc-badge">FORM NO. 16 (English - A4 Portrait Single Page)</span>
           <div class="btn-group">
-            <button class="btn-print" onclick="printWithWatermarkDirect('form16')">Print Form 16 (With Watermark)</button>
+            <button class="btn-print" onclick="printWithWatermarkDirect('form16')">Print Form 16</button>
             <button class="btn-nowm" onclick="handleNoWatermarkPrintClick('form16')">Print Without Watermark (₹10)</button>
           </div>
         </div>
 
         <div class="portrait-sheet">
           <div id="form16Area">
-            <div class="print-front-top-watermark">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
-
             <div class="form-box">
               <div class="form-header-title">FORM NO. 16</div>
               <div class="form-header-sub">
@@ -1153,7 +1220,7 @@
 
               <table class="f-table">
                 <tr>
-                  <th colspan="3" class="sec-banner">DETAILS OF SALARY PAID AND ANY OTHER INCOME AND TAX DEDUCTED (NEW TAX REGIME)</th>
+                  <th colspan="3" class="sec-banner" id="f16SectionBanner">DETAILS OF SALARY PAID AND ANY OTHER INCOME AND TAX DEDUCTED</th>
                 </tr>
                 <tr>
                   <th style="width:70%;">Particulars</th>
@@ -1184,7 +1251,6 @@
                 <span class="bold" id="f16VerTax">0</span> has been deducted at source and paid to the credit of the Central Government.
                 I further certify that the information given above is true, complete and correct based on the books of account, documents and other available records.
                 <div class="sig-row">
-                  <div>Place: <span id="f16Place">Rehli</span> &nbsp;&nbsp;|&nbsp;&nbsp; Date: <span id="f16Date"></span></div>
                   <div style="text-align:right;">
                     <div class="bold">Signature of the person responsible for deduction of tax</div>
                     <div>Full Name &amp; Designation: <span id="f16SigOfficer">B.E.O. REHLI</span></div>
@@ -1200,23 +1266,32 @@
 
     <!-- 3. FORM 12C CARD -->
     <div class="doc-card scalable-doc" id="cardForm12c">
+      <div class="repeat-watermark-layer" aria-hidden="true">
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+        <div class="repeat-watermark-word">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
+      </div>
+
       <div class="doc-inner">
         <div class="doc-header-actions">
           <span class="doc-badge">FORM NO. 12C (English - A4 Portrait Single Page)</span>
           <div class="btn-group">
-            <button class="btn-print" onclick="printWithWatermarkDirect('form12c')">Print Form 12C (With Watermark)</button>
+            <button class="btn-print" onclick="printWithWatermarkDirect('form12c')">Print Form 12C</button>
             <button class="btn-nowm" onclick="handleNoWatermarkPrintClick('form12c')">Print Without Watermark (₹10)</button>
           </div>
         </div>
 
         <div class="portrait-sheet">
           <div id="form12cArea">
-            <div class="print-front-top-watermark">ROSHAN PRAJAPATI &bull; REHLI TECHNICAL</div>
-
             <div class="form-box">
               <div class="form-header-title">FORM NO. 12C</div>
               <div class="form-header-sub">
-                Statement of Income under section 192(2B) of the Income-tax Act, 1961 for the year ending 31st March, 2026<br />
+                Statement of Income under section 192(2B) of the Income-tax Act, 1961<br />
                 (To be submitted by Assessee-Employee to the Employer for computation of income and tax)
               </div>
 
@@ -1247,7 +1322,6 @@
                 <div class="bold" style="margin-bottom:2px;">VERIFICATION / DECLARATION BY THE EMPLOYEE</div>
                 I hereby declare that what is stated above is true, complete and correct to the best of my knowledge and belief.
                 <div class="sig-row">
-                  <div>Place: <span id="f12Place">Rehli</span> &nbsp;&nbsp;|&nbsp;&nbsp; Date: <span id="f12Date"></span></div>
                   <div style="text-align:right;">
                     <div class="bold">Signature of the Assessee (Employee)</div>
                     <div id="f12SigEmp"></div>
@@ -1311,10 +1385,9 @@
       ownerRecordsCache = [];
       totalSavedAcrossAllSessions = 0;
       document.getElementById("savedEmployeeDropdown").innerHTML = '<option value="">-- इस सत्र के सेव कर्मचारी --</option>';
-      window.setStatus("आप लॉगआउट हो चुके हैं।");
+      window.showOkMessage("लॉगआउट (Logout)", "आप सफलतापूर्वक लॉगआउट हो चुके हैं।");
     };
 
-    /* एक मोबाइल नंबर से केवल एक ही बार रजिस्ट्रेशन + Password Hint */
     window.registerNewUser = async function () {
       const role = document.getElementById("regRole").value;
       const mobile = (document.getElementById("regMobile").value || "").trim();
@@ -1325,45 +1398,36 @@
       const hint = (document.getElementById("regHint").value || "").trim();
 
       if (!/^\d{10}$/.test(mobile)) {
-        alert("कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
+        window.showOkMessage("त्रुटि", "कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
         return;
       }
       if (!name || !userId || !password || !hint) {
-        alert("कृपया नाम, कोड/ID, पासवर्ड और Password Hint सभी भरें।");
+        window.showOkMessage("त्रुटि", "कृपया नाम, कोड/ID, पासवर्ड और Password Hint सभी भरें।");
         return;
       }
       if (!db) {
-        alert("Firebase कनेक्ट नहीं है। कृपया इंटरनेट जाँचें।");
+        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है। कृपया इंटरनेट जाँचें।");
         return;
       }
 
       window.showRoundLoader("मोबाइल नंबर जाँचा जा रहा है...");
       try {
-        // मोबाइल नंबर को ही प्राइमरी कुंजी रखें ताकि एक मोबाइल से दोबारा रजिस्ट्रेशन न हो सके
         const existingSnap = await getDoc(doc(db, USERS_COL, mobile));
         if (existingSnap.exists()) {
           window.hideRoundLoader();
-          alert(`मोबाइल नंबर ${mobile} से पहले से रजिस्ट्रेशन हो चुका है। एक मोबाइल नंबर से दोबारा रजिस्ट्रेशन नहीं हो सकता। कृपया Login करें।`);
           window.switchAuthModals("login");
           document.getElementById("loginMobile").value = mobile;
+          window.showOkMessage("पहले से रजिस्टर्ड", `मोबाइल नंबर ${mobile} से पहले से रजिस्ट्रेशन है। एक मोबाइल से दोबारा रजिस्ट्रेशन नहीं हो सकता। कृपया Login करें।`);
           return;
         }
 
         const userObj = {
           accountKey: mobile,
-          role,
-          mobile,
-          name,
-          userId,
+          role, mobile, name, userId,
           permanentOffice: officeName || "GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR",
-          password,
-          passwordHint: hint,
-          planActive: false,
-          planName: "Free (No Plan)",
-          maxEmployees: 0,
-          planExpiry: "",
-          paymentStatus: "none",
-          utr: "",
+          password, passwordHint: hint,
+          planActive: false, planName: "Free (No Plan)", maxEmployees: 0,
+          planExpiry: "", paymentStatus: "none", utr: "",
           createdAt: new Date().toISOString()
         };
 
@@ -1372,43 +1436,41 @@
         applyPermanentOfficeFromUser(userObj);
         window.hideRoundLoader();
         window.closeModal("registerModal");
-        window.setStatus(`रजिस्ट्रेशन सफल! स्वागत है ${name}। Save / Edit / बिना वॉटरमार्क Print व Search के लिए प्लान लें।`);
+        window.showOkMessage("रजिस्ट्रेशन सफल", `स्वागत है ${name}! आपका खाता बिना प्लान के रजिस्टर हो गया है।`);
       } catch (err) {
         window.hideRoundLoader();
-        alert("रजिस्ट्रेशन त्रुटि: " + err.message);
+        window.showOkMessage("रजिस्ट्रेशन त्रुटि", err.message);
       }
     };
 
-    /* Login + एडमिन द्वारा पेमेंट रिजेक्ट होने की लाइव जाँच */
     window.loginExistingUser = async function () {
       const mobile = (document.getElementById("loginMobile").value || "").trim();
       const password = (document.getElementById("loginPassword").value || "").trim();
 
       if (!/^\d{10}$/.test(mobile) || !password) {
-        alert("लॉगिन के लिए 10 अंकों का मोबाइल नंबर और पासवर्ड दर्ज करें।");
+        window.showOkMessage("त्रुटि", "लॉगिन के लिए 10 अंकों का मोबाइल नंबर और पासवर्ड दर्ज करें।");
         return;
       }
       if (!db) {
-        alert("Firebase कनेक्ट नहीं है।");
+        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है।");
         return;
       }
 
-      window.showRoundLoader("लॉगिन और प्लान स्थिति जाँची जा रही है...");
+      window.showRoundLoader("लॉगिन हो रहा है...");
       try {
         const snap = await getDoc(doc(db, USERS_COL, mobile));
         if (!snap.exists()) {
           window.hideRoundLoader();
-          alert("इस मोबाइल नंबर से कोई अकाउंट नहीं मिला। पहले Register करें।");
+          window.showOkMessage("अकाउंट नहीं मिला", "इस मोबाइल नंबर से कोई खाता नहीं मिला। पहले Register करें।");
           return;
         }
         const userObj = snap.data();
         if (userObj.password !== password) {
           window.hideRoundLoader();
-          alert("पासवर्ड गलत है। यदि पासवर्ड भूल गए हैं तो Forgot Password पर क्लिक करें।");
+          window.showOkMessage("गलत पासवर्ड", "पासवर्ड गलत है। Forgot Password से नाम, मोबाइल व Hint के माध्यम से रीसेट कर सकते हैं।");
           return;
         }
 
-        // यदि एडमिन ने पेमेंट रिजेक्ट कर दिया है तो प्लान स्वतः बंद करें
         if (userObj.paymentStatus === "Rejected" && userObj.planActive) {
           userObj.planActive = false;
           userObj.planName = "Plan Rejected (Re-purchase Required)";
@@ -1427,34 +1489,31 @@
         window.closeModal("loginModal");
 
         if (userObj.paymentStatus === "Rejected") {
-          alert("आपका पिछला पेमेंट एडमिन द्वारा रिजेक्ट कर दिया गया है। सुविधाओं का लाभ लेने के लिए कृपया फिर से प्लान लें।");
+          window.showOkMessage("पेमेंट रिजेक्ट (Rejected)", "आपका पिछला पेमेंट एडमिन द्वारा रिजेक्ट किया गया है। लाभ लेने के लिए कृपया फिर से प्लान लें।");
           window.openPlanModal();
         } else {
-          window.setStatus(`लॉगिन सफल: ${userObj.name} (${userObj.role.toUpperCase()})`);
+          window.showOkMessage("लॉगिन सफल", `स्वागत है ${userObj.name} (${userObj.role.toUpperCase()})`);
         }
       } catch (err) {
         window.hideRoundLoader();
-        alert("लॉगिन त्रुटि: " + err.message);
+        window.showOkMessage("लॉगिन त्रुटि", err.message);
       }
     };
 
-    /* Forgot Password: Hint देखना व नाम + मोबाइल से पासवर्ड रीसेट */
     window.showPasswordHintByMobile = async function () {
       const mobile = (document.getElementById("fpMobile").value || "").trim();
       const hintSpan = document.getElementById("fpHintDisplay");
       if (!/^\d{10}$/.test(mobile)) {
-        alert("पहले सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
+        hintSpan.textContent = "पहले 10 अंकों का मोबाइल नंबर लिखें।";
         return;
       }
       if (!db) return;
-
       const snap = await getDoc(doc(db, USERS_COL, mobile));
       if (!snap.exists()) {
         hintSpan.textContent = "यह मोबाइल नंबर रजिस्टर्ड नहीं है।";
         return;
       }
-      const u = snap.data();
-      hintSpan.textContent = `आपकी Hint: "${u.passwordHint || "कोई हिंट उपलब्ध नहीं"}"`;
+      hintSpan.textContent = `Password Hint: "${snap.data().passwordHint || "कोई हिंट नहीं"}"`;
     };
 
     window.resetPasswordWithNameAndMobile = async function () {
@@ -1463,36 +1522,37 @@
       const newPass = (document.getElementById("fpNewPassword").value || "").trim();
 
       if (!/^\d{10}$/.test(mobile) || !nameInput || !newPass) {
-        alert("कृपया मोबाइल नंबर, रजिस्टर्ड नाम और नया पासवर्ड तीनों भरें।");
+        window.showOkMessage("त्रुटि", "कृपया मोबाइल नंबर, रजिस्टर्ड नाम और नया पासवर्ड तीनों भरें।");
         return;
       }
       if (!db) return;
 
-      window.showRoundLoader("नाम और मोबाइल सत्यापित कर पासवर्ड बदला जा रहा है...");
+      window.showRoundLoader("पासवर्ड अपडेट हो रहा है...");
       try {
         const snap = await getDoc(doc(db, USERS_COL, mobile));
         if (!snap.exists()) {
           window.hideRoundLoader();
-          alert("इस मोबाइल नंबर से कोई खाता नहीं मिला।");
+          window.showOkMessage("त्रुटि", "इस मोबाइल नंबर से कोई खाता नहीं मिला।");
           return;
         }
         const u = snap.data();
         const savedName = (u.name || "").trim().toLowerCase();
         if (!savedName.includes(nameInput) && !nameInput.includes(savedName)) {
           window.hideRoundLoader();
-          alert("दर्ज किया गया नाम आपके रजिस्टर्ड नाम से मेल नहीं खाता।");
+          window.showOkMessage("नाम मेल नहीं खाया", "दर्ज किया गया नाम आपके रजिस्टर्ड नाम से मेल नहीं खाता।");
           return;
         }
 
         u.password = newPass;
         await updateDoc(doc(db, USERS_COL, mobile), { password: newPass });
         saveUserSessionLocal(u);
+        await window.loadOwnerSessionRecords();
         window.hideRoundLoader();
         window.closeModal("loginModal");
-        window.setStatus(`पासवर्ड सफलतापूर्वक बदल दिया गया है और आप लॉगिन हो गए हैं (${u.name})।`);
+        window.showOkMessage("पासवर्ड बदला गया", `नया पासवर्ड सेव हो गया है और आप लॉगिन हो गए हैं (${u.name})।`);
       } catch (err) {
         window.hideRoundLoader();
-        alert("पासवर्ड रीसेट त्रुटि: " + err.message);
+        window.showOkMessage("त्रुटि", err.message);
       }
     };
 
@@ -1506,7 +1566,7 @@
     window.savePermanentOfficeName = async function () {
       const newOffice = (document.getElementById("topOfficeInput").value || "").trim();
       if (!newOffice) {
-        window.setStatus("कृपया ऑफिस का नाम दर्ज करें।", true);
+        window.showOkMessage("त्रुटि", "कृपया ऑफिस का नाम दर्ज करें।");
         return;
       }
       window.applyTopOfficeChange();
@@ -1516,27 +1576,22 @@
         window.activeUser.permanentOffice = newOffice;
         saveUserSessionLocal(window.activeUser);
         try {
-          await updateDoc(doc(db, USERS_COL, window.activeUser.mobile), {
-            permanentOffice: newOffice
-          });
+          await updateDoc(doc(db, USERS_COL, window.activeUser.mobile), { permanentOffice: newOffice });
         } catch (e) {}
       }
-      window.setStatus(`ऑफिस का नाम स्थायी रूप से सेव हो गया है: "${newOffice}"`);
+      window.showOkMessage("स्थायी ऑफिस नाम सेव", `ऑफिस का नाम स्थायी रूप से सेव हो गया है:\n"${newOffice}"`);
     };
 
-    /* डुप्लीकेट UTR जाँचने का हेल्पर फ़ंक्शन */
     async function checkAndReserveUniqueUtr(utrRaw, metaInfo) {
       const utrClean = utrRaw.replace(/\s+/g, "").toUpperCase();
       if (!/^[A-Z0-9]{8,25}$/.test(utrClean)) {
         throw new Error("कृपया सही UTR नंबर (8 से 25 अंक/अक्षर) दर्ज करें।");
       }
-
       const utrRef = doc(db, UTRS_COL, utrClean);
       const utrSnap = await getDoc(utrRef);
       if (utrSnap.exists()) {
         throw new Error(`UTR नंबर "${utrClean}" पहले ही उपयोग किया जा चुका है। एक UTR नंबर दो बार सबमिट नहीं हो सकता।`);
       }
-
       await setDoc(utrRef, {
         utr: utrClean,
         usedByMobile: metaInfo.mobile || "Guest",
@@ -1547,27 +1602,26 @@
       return utrClean;
     }
 
-    /* प्लान UTR सबमिट: डुप्लीकेट जाँच + तत्काल एक्टिवेशन + Pending स्टेटस */
     window.submitPlanUtrPayment = async function () {
       if (!window.activeUser) {
-        alert("प्लान लेने से पहले Register या Login करें।");
         window.closeModal("planModal");
         window.openLoginModal();
+        window.showOkMessage("लॉगिन आवश्यक", "प्लान लेने से पहले कृपया Register या Login करें।");
         return;
       }
       if (!db) {
-        alert("Firebase कनेक्ट नहीं है।");
+        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है।");
         return;
       }
 
       const utrInput = (document.getElementById("planUtrInput").value || "").trim();
       const selPlan = window.selectedPlanConfig;
       if (!selPlan) {
-        alert("कृपया कोई प्लान चुनें।");
+        window.showOkMessage("त्रुटि", "कृपया कोई प्लान चुनें।");
         return;
       }
 
-      window.showRoundLoader("UTR नंबर की जाँच की जा रही है...");
+      window.showRoundLoader("UTR नंबर जाँचा जा रहा है...");
       try {
         const verifiedUniqueUtr = await checkAndReserveUniqueUtr(utrInput, {
           mobile: window.activeUser.mobile,
@@ -1609,22 +1663,21 @@
         document.getElementById("planUtrInput").value = "";
         window.hideRoundLoader();
         window.closeModal("planModal");
-        window.setStatus(`आपका "${selPlan.name}" (₹${selPlan.price}) तत्काल सक्रिय हो गया है और वॉटरमार्क हटा दिया गया है! स्टेटस: Pending।`);
+        window.showOkMessage("प्लान सक्रिय", `"${selPlan.name}" तत्काल सक्रिय हो गया है, वॉटरमार्क हटा दिया गया है, और पेमेंट स्टेटस Pending है।`);
       } catch (err) {
         window.hideRoundLoader();
-        alert(err.message);
+        window.showOkMessage("UTR त्रुटि", err.message);
       }
     };
 
-    /* ₹10 बिना वॉटरमार्क प्रिंट UTR सबमिट (डुप्लीकेट जाँच सहित) */
     window.confirmNoWatermarkPrint = async function () {
       const utrInput = (document.getElementById("noWmUtrInput").value || "").trim();
       if (!db) {
-        alert("Firebase कनेक्ट नहीं है।");
+        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है।");
         return;
       }
 
-      window.showRoundLoader("₹10 UTR नंबर की जाँच की जा रही है...");
+      window.showRoundLoader("₹10 UTR नंबर जाँचा जा रहा है...");
       try {
         const verifiedUniqueUtr = await checkAndReserveUniqueUtr(utrInput, {
           mobile: window.activeUser ? window.activeUser.mobile : "Guest",
@@ -1649,23 +1702,21 @@
         document.getElementById("noWmUtrInput").value = "";
         window.hideRoundLoader();
         window.closeModal("noWatermarkModal");
-        window.setStatus("₹10 UTR सत्यापित हो गया है — अब बिना वॉटरमार्क के प्रिंट निकल रहा है।");
         window.executeActualPrint(window.pendingNoWmDocType || "payslip", true);
       } catch (err) {
         window.hideRoundLoader();
-        alert(err.message);
+        window.showOkMessage("UTR त्रुटि", err.message);
       }
     };
 
-    /* Save / Update Data (कर्मचारी सीमा सहित) */
     window.guardedSaveToFirebase = async function (isUpdateMode) {
       if (!window.hasValidActivePlan()) {
-        alert("डेटा Save या Update करने के लिए पहले प्लान सक्रिय करें।");
         window.openPlanModal();
+        window.showOkMessage("प्लान आवश्यक", "डेटा Save या Update करने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
       if (!db) {
-        window.setStatus("Firebase कनेक्ट नहीं है।", true);
+        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है।");
         return;
       }
 
@@ -1681,7 +1732,7 @@
         : (m.empCode || m.uniqueId || m.empName || "").trim();
 
       if (!empIdentifier) {
-        alert("कृपया कर्मचारी का नाम या कोड दर्ज करें।");
+        window.showOkMessage("त्रुटि", "कृपया कर्मचारी का नाम या कोड दर्ज करें।");
         return;
       }
 
@@ -1692,8 +1743,8 @@
       if (!isUpdateMode && u.role !== "employee") {
         const alreadyExists = ownerRecordsCache.some(r => r.docId === docId);
         if (!alreadyExists && totalSavedAcrossAllSessions >= (u.maxEmployees || 50)) {
-          alert(`आपके प्लान की अधिकतम कर्मचारी सीमा (${u.maxEmployees} कर्मचारी) पूरी हो गई है। कृपया प्लान अपग्रेड करें।`);
           window.openPlanModal();
+          window.showOkMessage("सीमा पूर्ण", `आपके प्लान की अधिकतम सीमा (${u.maxEmployees} कर्मचारी) पूरी हो गई है। कृपया प्लान अपग्रेड करें।`);
           return;
         }
       }
@@ -1716,10 +1767,14 @@
 
         await window.loadOwnerSessionRecords();
         window.hideRoundLoader();
-        window.setStatus(`सत्र (${activeFy}) में "${m.empName || empIdentifier}" का डेटा सफलतापूर्वक ${isUpdateMode ? "अपडेट" : "सेव"} हो गया है।`);
+        const msgText = isUpdateMode
+          ? `सत्र (${activeFy}) में "${m.empName || empIdentifier}" का डेटा सफलतापूर्वक अपडेट हो गया है।`
+          : `सत्र (${activeFy}) में "${m.empName || empIdentifier}" का डेटा सफलतापूर्वक सेव हो गया है।`;
+        window.setStatus(msgText);
+        window.showOkMessage(isUpdateMode ? "डेटा अपडेट (Update)" : "डेटा सेव (Save)", msgText);
       } catch (err) {
         window.hideRoundLoader();
-        window.setStatus("Firebase Save Error: " + err.message, true);
+        window.showOkMessage("Firebase त्रुटि", err.message);
       }
     };
 
@@ -1762,14 +1817,14 @@
 
     window.guardedSearchEmployee = async function () {
       if (!window.hasValidActivePlan()) {
-        alert("पुराना डेटा Search करने के लिए पहले प्लान सक्रिय करें।");
         window.openPlanModal();
+        window.showOkMessage("प्लान आवश्यक", "पुराना डेटा Search करने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
       const qText = (document.getElementById("searchQueryInput").value || "").trim().toLowerCase();
       const selSession = document.getElementById("sessionSelect").value;
       if (!qText) {
-        window.setStatus("कृपया कर्मचारी का नाम या कोड दर्ज करें।", true);
+        window.showOkMessage("सर्च", "कृपया कर्मचारी का नाम या कोड दर्ज करें।");
         return;
       }
 
@@ -1784,28 +1839,31 @@
       );
 
       if (!found) {
-        window.setStatus(`सत्र (${selSession}) में "${qText}" का कोई रिकॉर्ड नहीं मिला।`, true);
+        window.showOkMessage("रिकॉर्ड नहीं मिला", `सत्र (${selSession}) में "${qText}" के लिए कोई रिकॉर्ड नहीं मिला।`);
         return;
       }
       window.renderAllDocuments(found.payload);
-      window.setStatus(`सत्र (${selSession}) से "${found.empName || found.empCode}" का डेटा लोड हो गया है।`);
+      const foundMsg = `सत्र (${selSession}) से "${found.empName || found.empCode}" का डेटा लोड हो गया है।`;
+      window.setStatus(foundMsg);
+      window.showOkMessage("सर्च परिणाम (Search)", foundMsg);
     };
 
     window.guardedDropdownSelect = function (docId) {
       if (!docId) return;
       if (!window.hasValidActivePlan()) {
-        alert("सेव डेटा देखने के लिए प्लान सक्रिय होना आवश्यक है।");
         window.openPlanModal();
+        window.showOkMessage("प्लान आवश्यक", "सेव डेटा देखने के लिए प्लान सक्रिय होना आवश्यक है।");
         return;
       }
       const found = ownerRecordsCache.find(r => r.docId === docId);
       if (found) {
         window.renderAllDocuments(found.payload);
-        window.setStatus(`सत्र (${found.session}) से "${found.empName || found.empCode}" का डेटा लोड हो गया है।`);
+        const msg = `सत्र (${found.session}) से "${found.empName || found.empCode}" का डेटा लोड हो गया है।`;
+        window.setStatus(msg);
+        window.showOkMessage("डेटा लोड", msg);
       }
     };
 
-    /* पेज खुलते ही Firebase से ताज़ा यूज़र स्टेटस (Rejected जाँच सहित) सिंक करें */
     window.addEventListener("DOMContentLoaded", async () => {
       const savedOffice = localStorage.getItem("ifmis_perm_office");
       if (savedOffice) {
@@ -1844,8 +1902,123 @@
     });
   </script>
 
-  <!-- Core UI, Copy Protection, Plan Logic, Watermark Rules, Manual Row Edit & Tax Calculation -->
+  <!-- Session-wise Tax Rules (FY 2024-25, FY 2025-26, FY 2026-27 + Future Rules Hint) -->
   <script>
+    /**
+     * =========================================================================
+     * वित्तीय वर्ष (Financial Year / सत्र) के अनुसार टैक्स नियम (TAX_RULES_BY_FY)
+     * -------------------------------------------------------------------------
+     * भविष्य में नया फाइनेंशियल ईयर (उदाहरण: "2027-2028") जोड़ने के लिए:
+     * नीचे TAX_RULES_BY_FY ऑब्जेक्ट में नई की (Key) जैसे "2027-2028": { ... } जोड़ें:
+     *   - ay: Assessment Year स्ट्रिंग (जैसे "2028-29")
+     *   - stdDeduction: मानक कटौती राशि (जैसे 75000)
+     *   - rebateLimitIncome: जिस कर योग्य आय तक धारा 87A छूट लागू हो (जैसे 1200000)
+     *   - maxRebateAmount: अधिकतम छूट राशि (जैसे 60000)
+     *   - slabs: [{ upto, rate }, ...] जहाँ upto संख्या या Infinity हो और rate दशमलव में (जैसे 0.05 = 5%)
+     * =========================================================================
+     */
+    const TAX_RULES_BY_FY = {
+      "2024-2025": {
+        ay: "2025-26",
+        stdDeduction: 75000,
+        rebateLimitIncome: 700000,
+        maxRebateAmount: 25000,
+        slabs: [
+          { label: "Up to Rs. 3,00,000 (NIL)", min: 0, max: 300000, rate: 0 },
+          { label: "Rs. 3,00,001 to Rs. 7,00,000 @ 5%", min: 300000, max: 700000, rate: 0.05 },
+          { label: "Rs. 7,00,001 to Rs. 10,00,000 @ 10%", min: 700000, max: 1000000, rate: 0.10 },
+          { label: "Rs. 10,00,001 to Rs. 12,00,000 @ 15%", min: 1000000, max: 1200000, rate: 0.15 },
+          { label: "Rs. 12,00,001 to Rs. 15,00,000 @ 20%", min: 1200000, max: 1500000, rate: 0.20 },
+          { label: "Above Rs. 15,00,000 @ 30%", min: 1500000, max: Infinity, rate: 0.30 }
+        ]
+      },
+      "2025-2026": {
+        ay: "2026-27",
+        stdDeduction: 75000,
+        rebateLimitIncome: 1200000,
+        maxRebateAmount: 60000,
+        slabs: [
+          { label: "Up to Rs. 4,00,000 (NIL)", min: 0, max: 400000, rate: 0 },
+          { label: "Rs. 4,00,001 to Rs. 8,00,000 @ 5%", min: 400000, max: 800000, rate: 0.05 },
+          { label: "Rs. 8,00,001 to Rs. 12,00,000 @ 10%", min: 800000, max: 1200000, rate: 0.10 },
+          { label: "Rs. 12,00,001 to Rs. 16,00,000 @ 15%", min: 1200000, max: 1600000, rate: 0.15 },
+          { label: "Rs. 16,00,001 to Rs. 20,00,000 @ 20%", min: 1600000, max: 2000000, rate: 0.20 },
+          { label: "Rs. 20,00,001 to Rs. 24,00,000 @ 25%", min: 2000000, max: 2400000, rate: 0.25 },
+          { label: "Above Rs. 24,00,000 @ 30%", min: 2400000, max: Infinity, rate: 0.30 }
+        ]
+      },
+      "2026-2027": {
+        ay: "2027-28",
+        stdDeduction: 75000,
+        rebateLimitIncome: 1200000,
+        maxRebateAmount: 60000,
+        slabs: [
+          { label: "Up to Rs. 4,00,000 (NIL)", min: 0, max: 400000, rate: 0 },
+          { label: "Rs. 4,00,001 to Rs. 8,00,000 @ 5%", min: 400000, max: 800000, rate: 0.05 },
+          { label: "Rs. 8,00,001 to Rs. 12,00,000 @ 10%", min: 800000, max: 1200000, rate: 0.10 },
+          { label: "Rs. 12,00,001 to Rs. 16,00,000 @ 15%", min: 1200000, max: 1600000, rate: 0.15 },
+          { label: "Rs. 16,00,001 to Rs. 20,00,000 @ 20%", min: 1600000, max: 2000000, rate: 0.20 },
+          { label: "Rs. 20,00,001 to Rs. 24,00,000 @ 25%", min: 2000000, max: 2400000, rate: 0.25 },
+          { label: "Above Rs. 24,00,000 @ 30%", min: 2400000, max: Infinity, rate: 0.30 }
+        ]
+      }
+    };
+
+    function getTaxRuleForFy(fyStr) {
+      const cleanFy = (fyStr || "").trim();
+      if (TAX_RULES_BY_FY[cleanFy]) {
+        return { fy: cleanFy, rule: TAX_RULES_BY_FY[cleanFy] };
+      }
+      if (cleanFy.includes("2024-25") || cleanFy.includes("2024-2025")) {
+        return { fy: "2024-2025", rule: TAX_RULES_BY_FY["2024-2025"] };
+      }
+      if (cleanFy.includes("2025-26") || cleanFy.includes("2025-2026")) {
+        return { fy: "2025-2026", rule: TAX_RULES_BY_FY["2025-2026"] };
+      }
+      return { fy: cleanFy || "2026-2027", rule: TAX_RULES_BY_FY["2026-2027"] };
+    }
+
+    function computeTaxBySession(roundedTaxableIncome, fyStr) {
+      const { rule } = getTaxRuleForFy(fyStr);
+      const inc = Math.max(0, Math.round(roundedTaxableIncome));
+
+      const slabBreakdown = rule.slabs.map(sl => {
+        const taxableInSlab = Math.max(0, Math.min(inc, sl.max) - sl.min);
+        const taxInSlab = Math.round(taxableInSlab * sl.rate);
+        return {
+          label: sl.label,
+          rate: sl.rate,
+          taxableAmt: taxableInSlab,
+          taxAmt: taxInSlab
+        };
+      });
+
+      const totalSlabTax = slabBreakdown.reduce((s, item) => s + item.taxAmt, 0);
+
+      let rebate87A = 0;
+      if (totalSlabTax === 0) {
+        rebate87A = 0;
+      } else if (inc <= rule.rebateLimitIncome) {
+        rebate87A = Math.min(totalSlabTax, rule.maxRebateAmount);
+      }
+
+      const taxAfterRebate = Math.max(0, totalSlabTax - rebate87A);
+      const eduCess = Math.round(taxAfterRebate * 0.04);
+      const totalTaxPayable = taxAfterRebate + eduCess;
+
+      return {
+        ay: rule.ay,
+        stdDeduction: inc > 0 ? rule.stdDeduction : 0,
+        slabBreakdown,
+        totalSlabTax,
+        rebate87A,
+        taxAfterRebate,
+        eduCess,
+        totalTaxPayable
+      };
+    }
+
+    // कॉपी शॉर्टकट (Ctrl+C, Ctrl+U, Ctrl+S, Ctrl+A) ब्लॉक
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && ["c", "x", "u", "s", "a"].includes(e.key.toLowerCase())) {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
@@ -1887,6 +2060,16 @@
     let editingRowIndex = -1;
     let pendingFebCandidate = null;
 
+    window.showOkMessage = function (title, bodyText) {
+      document.getElementById("okDialogTitle").textContent = title || "सूचना";
+      document.getElementById("okDialogBody").textContent = bodyText || "";
+      document.getElementById("okMessageDialog").style.display = "flex";
+    };
+
+    window.closeOkDialog = function () {
+      document.getElementById("okMessageDialog").style.display = "none";
+    };
+
     window.hasValidActivePlan = function () {
       const u = window.activeUser;
       if (!u || !u.planActive || u.paymentStatus === "Rejected") return false;
@@ -1920,6 +2103,12 @@
       const lblQuota = document.getElementById("lblQuotaInfo");
       const btnLogout = document.getElementById("btnLogout");
 
+      if (window.hasValidActivePlan()) {
+        document.body.classList.add("plan-active-no-wm");
+      } else {
+        document.body.classList.remove("plan-active-no-wm");
+      }
+
       if (!u) {
         lblName.textContent = "Guest (बिना लॉगिन — केवल देखने की सुविधा)";
         lblPlan.textContent = "Free Preview";
@@ -1952,7 +2141,7 @@
       }
 
       lblQuota.textContent = window.hasValidActivePlan()
-        ? "प्लान सक्रिय: वॉटरमार्क मुक्त प्रिंट व सभी सुविधाएँ चालू"
+        ? "प्लान सक्रिय: बिना वॉटरमार्क प्रिंट व सभी सुविधाएँ चालू"
         : "प्लान निष्क्रिय: कृपया Plan / Upgrade से प्लान लें";
     };
 
@@ -2046,13 +2235,16 @@
       document.getElementById("planModal").style.display = "flex";
     }
 
-    /* Print (With Watermark): बिना पेमेंट के भी वॉटरमार्क के साथ प्रिंट निकलेगा; और प्लान सक्रिय हो तो बिना वॉटरमार्क निकलेगा */
-    function printWithWatermarkDirect(docType) {
-      const hasPlan = window.hasValidActivePlan();
-      window.executeActualPrint(docType, hasPlan);
+    function openNoWatermarkPayModal(docType) {
+      window.pendingNoWmDocType = docType;
+      document.getElementById("noWatermarkModal").style.display = "flex";
     }
 
-    /* Print Without Watermark (₹10): यदि प्लान सक्रिय है तो सीधे बिना वॉटरमार्क प्रिंट, अन्यथा ₹10 पेमेंट मोडल */
+    function printWithWatermarkDirect(docType) {
+      const withoutWm = window.hasValidActivePlan();
+      window.executeActualPrint(docType, withoutWm);
+    }
+
     function handleNoWatermarkPrintClick(docType) {
       if (window.hasValidActivePlan()) {
         window.executeActualPrint(docType, true);
@@ -2063,11 +2255,9 @@
     }
 
     window.executeActualPrint = function (docType, withoutWatermark) {
-      document.body.classList.remove("with-front-watermark", "no-watermark-mode");
+      document.body.classList.remove("no-watermark-mode");
       if (withoutWatermark) {
         document.body.classList.add("no-watermark-mode");
-      } else {
-        document.body.classList.add("with-front-watermark");
       }
 
       const cPay = document.getElementById("cardPayslip");
@@ -2090,7 +2280,7 @@
       window.print();
 
       setTimeout(() => {
-        document.body.classList.remove("with-front-watermark", "no-watermark-mode");
+        document.body.classList.remove("no-watermark-mode");
         cPay.classList.toggle("hidden", prevStates[0]);
         c16.classList.toggle("hidden", prevStates[1]);
         c12c.classList.toggle("hidden", prevStates[2]);
@@ -2099,8 +2289,8 @@
 
     function guardedAddCustomRow() {
       if (!window.hasValidActivePlan()) {
-        alert("वेतन/एरियर एडिट या जोड़ने के लिए पहले प्लान सक्रिय करें।");
         openPlanModal();
+        window.showOkMessage("प्लान आवश्यक", "वेतन/एरियर एडिट या जोड़ने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
       addCustomRow();
@@ -2108,8 +2298,8 @@
 
     function guardedOpenFebCheck() {
       if (!window.hasValidActivePlan()) {
-        alert("माह फरवरी का वेतन जोड़ने और एडिट करने के लिए पहले प्लान सक्रिय करें।");
         openPlanModal();
+        window.showOkMessage("प्लान आवश्यक", "माह फरवरी का वेतन जोड़ने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
       openFebruaryTaxCheck();
@@ -2117,8 +2307,8 @@
 
     function openEditRowModal(idx) {
       if (!window.hasValidActivePlan()) {
-        alert("पे-स्लिप में मैनुअल सुधार (Edit) करने के लिए पहले प्लान सक्रिय करें।");
         openPlanModal();
+        window.showOkMessage("प्लान आवश्यक", "पे-स्लिप में मैनुअल सुधार (Edit) करने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
       const r = window.currentPayload.rows[idx];
@@ -2165,7 +2355,7 @@
 
       window.closeModal("editRowModal");
       window.renderAllDocuments(window.currentPayload);
-      window.setStatus(`"${r.monthLabel}" में मैनुअल सुधार लागू हो गया है। Firebase में सहेजने के लिए Update Data दबाएँ।`);
+      window.showOkMessage("सुधार लागू", `"${r.monthLabel}" में मैनुअल सुधार लागू हो गया है।`);
     }
 
     window.showRoundLoader = function (text) {
@@ -2254,19 +2444,41 @@
       syncForms();
     };
 
-    function onSessionChange() {
-      const selSession = document.getElementById("sessionSelect").value;
-      if (window.currentPayload && window.currentPayload.meta) {
-        window.currentPayload.meta.fy = selSession;
-        const parts = selSession.split("-").map(x => parseInt(x.trim(), 10));
-        if (!isNaN(parts[0]) && !isNaN(parts[1])) {
-          window.currentPayload.meta.ay = `${parts[0] + 1}-${String((parts[1] + 1) % 100).padStart(2, "0")}`;
-        }
-        window.renderAllDocuments(window.currentPayload);
+    function detectFyFromMatrixOrRows(matrix, parsedRows) {
+      const joinedTop = matrix.slice(0, 10).map(r => r.join(" ")).join(" ");
+      const m1 = joinedTop.match(/(202\d\s*-\s*202\d)/);
+      if (m1) {
+        const normalized = m1[1].replace(/\s+/g, "");
+        if (TAX_RULES_BY_FY[normalized]) return normalized;
       }
+
+      const ymJoined = (parsedRows || []).map(r => r.monthLabel || "").join(" ");
+      if (ymJoined.includes("2024-3") || ymJoined.includes("2024-4") || ymJoined.includes("2025-1") || ymJoined.includes("2025-2")) {
+        return "2024-2025";
+      }
+      if (ymJoined.includes("2025-3") || ymJoined.includes("2025-4") || ymJoined.includes("2026-1") || ymJoined.includes("2026-2")) {
+        return "2025-2026";
+      }
+      return document.getElementById("sessionSelect").value || "2025-2026";
+    }
+
+    function applyDetectedSession(fy) {
+      const { fy: matchedFy, rule } = getTaxRuleForFy(fy);
+      const sel = document.getElementById("sessionSelect");
+      if (Array.from(sel.options).some(o => o.value === matchedFy)) {
+        sel.value = matchedFy;
+      }
+      window.currentPayload.meta.fy = matchedFy;
+      window.currentPayload.meta.ay = rule.ay;
       if (typeof window.loadOwnerSessionRecords === "function") {
         window.loadOwnerSessionRecords();
       }
+    }
+
+    function onSessionChange() {
+      const selSession = document.getElementById("sessionSelect").value;
+      applyDetectedSession(selSession);
+      window.renderAllDocuments(window.currentPayload);
     }
 
     function handleExcelBrowse(event) {
@@ -2285,9 +2497,13 @@
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
           const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: false, defval: "" });
           const parsed = parseRawSheetMatrix(matrix);
+          const detectedFy = detectFyFromMatrixOrRows(matrix, parsed.rows);
+          parsed.meta.fy = detectedFy;
+          parsed.meta.ay = getTaxRuleForFy(detectedFy).rule.ay;
+          applyDetectedSession(detectedFy);
           window.renderAllDocuments(parsed);
           window.hideRoundLoader();
-          window.setStatus(`Excel फ़ाइल "${file.name}" से ${parsed.rows.length} पंक्तियों के साथ Payslip, Form 16 व Form 12C तैयार हैं।`);
+          window.setStatus(`सत्र (${detectedFy}) के नियमों के अनुसार "${file.name}" से Payslip व TDS तैयार हो गए हैं।`);
         } catch (err) {
           window.hideRoundLoader();
           window.setStatus("Excel त्रुटि: " + err.message, true);
@@ -2329,8 +2545,12 @@
       try {
         const matrix = parseQuotedTextToMatrix(txt);
         const parsed = parseRawSheetMatrix(matrix);
+        const detectedFy = detectFyFromMatrixOrRows(matrix, parsed.rows);
+        parsed.meta.fy = detectedFy;
+        parsed.meta.ay = getTaxRuleForFy(detectedFy).rule.ay;
+        applyDetectedSession(detectedFy);
         window.renderAllDocuments(parsed);
-        window.setStatus(`पेस्ट डेटा से "${parsed.meta.empName || "कर्मचारी"}" की Payslip, Form 16 व Form 12C तैयार हो गई है।`);
+        window.setStatus(`सत्र (${detectedFy}) के नियमों के अनुसार पेस्ट डेटा से Payslip, Form 16 व Form 12C तैयार हो गए हैं।`);
       } catch (err) {
         window.setStatus("पेस्ट त्रुटि: " + err.message, true);
       }
@@ -2339,8 +2559,7 @@
     function extractMetaInfo(text) {
       const grab = (p) => { const m = text.match(p); return m ? m[1].trim() : ""; };
       const fy = grab(/Report For Financial Year\s*:\s*([^\n\r]+)/i) || document.getElementById("sessionSelect").value || "2025-2026";
-      const parts = fy.split("-").map(s => parseInt(s.trim(), 10));
-      const ay = (!isNaN(parts[0]) && !isNaN(parts[1])) ? `${parts[0] + 1}-${String((parts[1] + 1) % 100).padStart(2, "0")}` : "2026-27";
+      const { fy: matchedFy, rule } = getTaxRuleForFy(fy);
 
       return {
         ddoCode: grab(/DDO Code\s*:\s*([^\n\r]+)/i) || "3302003009",
@@ -2352,7 +2571,8 @@
         designation: grab(/Designation\s*:\s*([^\n\r]+)/i),
         gpfPran: grab(/GPF\/DPF\/PRAN A\/c No\.\s*:\s*([^\n\r]+)/i),
         bankAcc: grab(/Bank A\/c No\.\s*:\s*([^\n\r]+)/i),
-        fy, ay
+        fy: matchedFy,
+        ay: rule.ay
       };
     }
 
@@ -2541,7 +2761,7 @@
     function checkFebruarySalaryStatus(rows) {
       const hasFeb = (rows || []).some(r => {
         const m = String(r.monthLabel || "").toLowerCase();
-        return m.includes("2026-2") || m.includes("feb") || m.includes("फरवरी");
+        return m.includes("2026-2") || m.includes("2025-2") || m.includes("feb") || m.includes("फरवरी");
       });
       const alertEl = document.getElementById("febMissingAlert");
       if (!hasFeb && (rows || []).length > 0) alertEl.classList.remove("hidden");
@@ -2550,13 +2770,13 @@
 
     function openFebruaryTaxCheck() {
       if (!window.currentPayload || !window.currentPayload.rows.length) {
-        window.setStatus("पहले पे-स्लिप डेटा लोड करें।", true);
+        window.showOkMessage("सूचना", "पहले पे-स्लिप डेटा लोड करें।");
         return;
       }
 
       const janRow = [...window.currentPayload.rows].reverse().find(r => {
         const m = String(r.monthLabel || "").toLowerCase();
-        return m.includes("2026-1") && m.includes("pay");
+        return (m.includes("2026-1") || m.includes("2025-1")) && m.includes("pay");
       }) || window.currentPayload.rows[window.currentPayload.rows.length - 1];
 
       const febSalaryGross = Math.round(
@@ -2570,19 +2790,20 @@
         currentTds += Number(r.incTax || 0);
       });
 
+      const fyStr = window.currentPayload.meta.fy || document.getElementById("sessionSelect").value || "2025-2026";
       const hraExempt = Math.max(0, Number(document.getElementById("inpHraExempt").value || 0));
       const otherIncome = Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0));
       const grossWithFeb = Math.round(currentGross + febSalaryGross);
       const balHra = Math.max(0, grossWithFeb - hraExempt);
-      const stdDed = balHra > 0 ? 75000 : 0;
+      const stdDed = balHra > 0 ? getTaxRuleForFy(fyStr).rule.stdDeduction : 0;
       const taxableRounded = Math.round(Math.max(0, balHra - stdDed + otherIncome) / 10) * 10;
 
-      const taxInfo = computeExactExcelTax(taxableRounded);
+      const taxInfo = computeTaxBySession(taxableRounded, fyStr);
       const remTax = Math.max(0, taxInfo.totalTaxPayable - Math.round(currentTds));
 
       pendingFebCandidate = { janRow, febSalaryGross, remainingTaxForFeb: remTax };
       document.getElementById("febTaxSummaryBox").innerHTML = `
-        <div><b>वर्तमान Gross (Apr–Jan):</b> Rs. ${fmtNum(currentGross)}</div>
+        <div><b>सत्र (FY):</b> ${fyStr}</div>
         <div><b>फरवरी वेतन (Salary Only):</b> Rs. ${fmtNum(febSalaryGross)}</div>
         <div><b>फरवरी वेतन जोड़ने के बाद Gross:</b> Rs. ${fmtNum(grossWithFeb)}</div>
         <div><b>कर योग्य आय (Rounded):</b> Rs. ${fmtNum(taxableRounded)}</div>
@@ -2638,7 +2859,7 @@
       pendingFebCandidate = null;
       window.closeModal("febTaxCheckModal");
       window.renderAllDocuments(window.currentPayload);
-      window.setStatus(`माह फरवरी (2026-2) का वेतन (Income Tax: Rs. ${fmtNum(febTax)}) जुड़ गया है।`);
+      window.showOkMessage("फरवरी वेतन जुड़ा", `माह फरवरी का वेतन (Income Tax: Rs. ${fmtNum(febTax)}) जुड़ गया है।`);
     }
 
     function addCustomRow() {
@@ -2661,7 +2882,7 @@
       }
 
       if (basic === 0 && da === 0 && hra === 0 && cca === 0 && ca === 0 && other === 0) {
-        window.setStatus("कृपया जोड़ने के लिए राशि दर्ज करें।", true);
+        window.showOkMessage("त्रुटि", "कृपया जोड़ने के लिए राशि दर्ज करें।");
         return;
       }
 
@@ -2679,46 +2900,25 @@
       ["addBasic", "addDa", "addHra", "addCca", "addCa", "addGis", "addNps", "addPt", "addIt", "addOther"].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = "";
       });
-      window.setStatus(`"${typeLabel}" जोड़ा गया।`);
-    }
-
-    function computeExactExcelTax(roundedTaxableIncome) {
-      const inc = Math.max(0, Math.round(roundedTaxableIncome));
-      const slab1Amt = Math.max(0, Math.min(inc, 800000) - 400000), slab1Tax = Math.round(slab1Amt * 0.05);
-      const slab2Amt = Math.max(0, Math.min(inc, 1200000) - 800000), slab2Tax = Math.round(slab2Amt * 0.10);
-      const slab3Amt = Math.max(0, Math.min(inc, 1600000) - 1200000), slab3Tax = Math.round(slab3Amt * 0.15);
-      const slab4Amt = Math.max(0, Math.min(inc, 2000000) - 1600000), slab4Tax = Math.round(slab4Amt * 0.20);
-      const slab5Amt = Math.max(0, Math.min(inc, 2400000) - 2000000), slab5Tax = Math.round(slab5Amt * 0.25);
-      const slab6Amt = Math.max(0, inc - 2400000), slab6Tax = Math.round(slab6Amt * 0.30);
-
-      const totalSlabTax = slab1Tax + slab2Tax + slab3Tax + slab4Tax + slab5Tax + slab6Tax;
-      let rebate87A = 0;
-      if (totalSlabTax === 0) rebate87A = 0;
-      else if (inc <= 1200000) rebate87A = Math.min(totalSlabTax, 60000);
-      else if (inc <= 1270588) rebate87A = Math.max(0, totalSlabTax + 1200000 - inc);
-
-      const taxAfterRebate = Math.max(0, totalSlabTax - rebate87A);
-      const eduCess = Math.round(taxAfterRebate * 0.04);
-      const totalTaxPayable = taxAfterRebate + eduCess;
-
-      return {
-        slab1Amt, slab1Tax, slab2Amt, slab2Tax, slab3Amt, slab3Tax,
-        slab4Amt, slab4Tax, slab5Amt, slab5Tax, slab6Amt, slab6Tax,
-        totalSlabTax, rebate87A, taxAfterRebate, eduCess, totalTaxPayable
-      };
+      window.showOkMessage("जोड़ा गया", `"${typeLabel}" पे-स्लिप में जुड़ गया है।`);
     }
 
     window.renderAllDocuments = function (data) {
       window.currentPayload = data;
       const m = data.meta || {};
+      const fyStr = m.fy || document.getElementById("sessionSelect").value || "2025-2026";
+      const { fy: matchedFy, rule } = getTaxRuleForFy(fyStr);
+      m.fy = matchedFy;
+      m.ay = rule.ay;
+
       const rows = Array.isArray(data.rows) ? data.rows : [];
       const officeVal = data.office || document.getElementById("topOfficeInput").value || "";
       document.getElementById("topOfficeInput").value = officeVal;
 
       document.getElementById("lblHeading").textContent = data.heading || "";
-      document.getElementById("lblSubHeading").textContent = `Annual Pay Details For Financial Year ${m.fy || ""}`;
-      document.getElementById("lblFy").textContent = m.fy || "";
-      document.getElementById("lblAy").textContent = m.ay || "";
+      document.getElementById("lblSubHeading").textContent = `Annual Pay Details For Financial Year ${m.fy}`;
+      document.getElementById("lblFy").textContent = m.fy;
+      document.getElementById("lblAy").textContent = m.ay;
 
       document.getElementById("mEmpName").value = m.empName || "";
       document.getElementById("mOffice").textContent = m.ddoName ? `${officeVal} (DDO: ${m.ddoName})` : officeVal;
@@ -2839,6 +3039,9 @@
 
     function renderForm16And12C(data, totals) {
       const m = data.meta || {};
+      const fyStr = m.fy || document.getElementById("sessionSelect").value || "2025-2026";
+      const { fy: matchedFy, rule } = getTaxRuleForFy(fyStr);
+
       const empPan = (document.getElementById("mPan").value || "").trim();
       const ddoPan = (document.getElementById("mDdoPan").value || "").trim();
       const officeName = (document.getElementById("topOfficeInput").value || data.office || "").trim();
@@ -2849,16 +3052,18 @@
 
       const grossSalary = Math.round(totals.grossSalary || 0);
       const balanceAfterHra = Math.max(0, grossSalary - hraExempt);
-      const stdDeduction = balanceAfterHra > 0 ? 75000 : 0;
+      const stdDeduction = balanceAfterHra > 0 ? rule.stdDeduction : 0;
       const incomeUnderSalaries = Math.max(0, balanceAfterHra - stdDeduction);
       const grossTotalIncome = incomeUnderSalaries + otherIncome;
       const totalIncomeRounded = Math.round(grossTotalIncome / 10) * 10;
 
-      const tax = computeExactExcelTax(totalIncomeRounded);
+      const tax = computeTaxBySession(totalIncomeRounded, matchedFy);
       const advanceTdsAprToJan = Math.round(totals.incTax || 0);
       const totalTdsPaid = advanceTdsAprToJan + febBalanceTds;
       const netBalancePayable = Math.max(0, tax.totalTaxPayable - totalTdsPaid);
-      const todayStr = new Date().toLocaleDateString("en-GB");
+
+      document.getElementById("f16SectionBanner").textContent =
+        `DETAILS OF SALARY PAID AND ANY OTHER INCOME AND TAX DEDUCTED (FY ${matchedFy} / AY ${rule.ay})`;
 
       document.getElementById("f16Employer").innerHTML =
         `<b>${officeName}</b><br/>Employer: ${data.employerLine || "Block Education Officer (B.E.O.), Rehli, Dist. Sagar (M.P.)"}<br/>DDO: ${m.ddoName || "B.E.O. REHLI"} | Treasury: ${m.treasury || "Sagar Treasury"}`;
@@ -2867,15 +3072,21 @@
       document.getElementById("f16DedPan").textContent = ddoPan || "-";
       document.getElementById("f16DedTan").textContent = m.ddoCode || "-";
       document.getElementById("f16EmpPan").textContent = empPan || "-";
-      document.getElementById("f16Period").textContent = `From: 01/04/2025   To: 31/03/2026 (FY ${m.fy || "2025-2026"})`;
-      document.getElementById("f16Ay").textContent = `Assessment Year: ${m.ay || "2026-27"}`;
+      document.getElementById("f16Period").textContent = `Financial Year: ${matchedFy}`;
+      document.getElementById("f16Ay").textContent = `Assessment Year: ${rule.ay}`;
 
       document.getElementById("f16VerOfficer").textContent = officerText;
       document.getElementById("f16VerDesig").textContent = m.ddoName || "B.E.O. REHLI";
       document.getElementById("f16VerTax").textContent = fmtNum(totalTdsPaid);
-      document.getElementById("f16Place").textContent = "Rehli";
-      document.getElementById("f16Date").textContent = todayStr;
       document.getElementById("f16SigOfficer").textContent = officerText;
+
+      const slabHtml16 = tax.slabBreakdown.map(sl => `
+        <tr class="slab-sub">
+          <td>&nbsp;&nbsp;${sl.label} (Taxable: Rs. ${fmtNum(sl.taxableAmt)})</td>
+          <td class="num">${fmtNum(sl.taxAmt)}</td>
+          <td class="num"></td>
+        </tr>
+      `).join("");
 
       document.getElementById("f16Body").innerHTML = `
         <tr><td class="bold">1. Gross Salary</td><td class="num"></td><td class="num"></td></tr>
@@ -2889,39 +3100,40 @@
         <tr><td>6. Add: Any other income reported by the Employee</td><td class="num">${fmtNum(otherIncome)}</td><td class="num">${fmtNum(otherIncome)}</td></tr>
         <tr class="total-row"><td>7. Gross Total Income (5 + 6)</td><td class="num"></td><td class="num">${fmtNum(grossTotalIncome)}</td></tr>
         <tr><td class="bold">8. Total Taxable Income (Rounded off u/s 288B)</td><td class="num"></td><td class="num bold">${fmtNum(totalIncomeRounded)}</td></tr>
-        <tr><td colspan="3" class="bold" style="background:#f1f5f9;">9. Tax on Total Income (New Tax Regime Slabs - FY 2025-26 / AY 2026-27):</td></tr>
-        <tr class="slab-sub"><td>&nbsp;&nbsp;(i) Up to Rs. 4,00,000 — NIL</td><td class="num">0</td><td class="num">0</td></tr>
-        <tr class="slab-sub"><td>&nbsp;&nbsp;(ii) Rs. 4,00,001 to Rs. 8,00,000 @ 5% (Taxable Slab: Rs. ${fmtNum(tax.slab1Amt)})</td><td class="num">${fmtNum(tax.slab1Tax)}</td><td class="num"></td></tr>
-        <tr class="slab-sub"><td>&nbsp;&nbsp;(iii) Rs. 8,00,001 to Rs. 12,00,000 @ 10% (Taxable Slab: Rs. ${fmtNum(tax.slab2Amt)})</td><td class="num">${fmtNum(tax.slab2Tax)}</td><td class="num"></td></tr>
-        <tr class="slab-sub"><td>&nbsp;&nbsp;(iv) Rs. 12,00,001 to Rs. 16,00,000 @ 15% (Taxable Slab: Rs. ${fmtNum(tax.slab3Amt)})</td><td class="num">${fmtNum(tax.slab3Tax)}</td><td class="num"></td></tr>
-        <tr class="slab-sub"><td>&nbsp;&nbsp;(v) Rs. 16,00,001 to Rs. 20,00,000 @ 20% (Taxable Slab: Rs. ${fmtNum(tax.slab4Amt)})</td><td class="num">${fmtNum(tax.slab4Tax)}</td><td class="num"></td></tr>
-        <tr class="slab-sub"><td>&nbsp;&nbsp;(vi) Above Rs. 20,00,000 @ 25% / 30% (Taxable Slab: Rs. ${fmtNum(tax.slab5Amt + tax.slab6Amt)})</td><td class="num">${fmtNum(tax.slab5Tax + tax.slab6Tax)}</td><td class="num"></td></tr>
+        <tr><td colspan="3" class="bold" style="background:#f1f5f9;">9. Tax on Total Income (FY ${matchedFy} Slabs):</td></tr>
+        ${slabHtml16}
         <tr><td class="bold">10. Total Tax on Total Income</td><td class="num"></td><td class="num bold">${fmtNum(tax.totalSlabTax)}</td></tr>
-        <tr><td>11. Less: Rebate u/s 87A (Up to Rs. 60,000 if taxable income &le; Rs. 12,00,000)</td><td class="num">${fmtNum(tax.rebate87A)}</td><td class="num">${fmtNum(tax.rebate87A)}</td></tr>
+        <tr><td>11. Less: Rebate u/s 87A (Up to Rs. ${fmtNum(rule.maxRebateAmount)} if income &le; Rs. ${fmtNum(rule.rebateLimitIncome)})</td><td class="num">${fmtNum(tax.rebate87A)}</td><td class="num">${fmtNum(tax.rebate87A)}</td></tr>
         <tr><td>12. Income Tax after Rebate (10 - 11)</td><td class="num"></td><td class="num">${fmtNum(tax.taxAfterRebate)}</td></tr>
         <tr><td>13. Add: Health &amp; Education Cess @ 4% on item 12</td><td class="num">${fmtNum(tax.eduCess)}</td><td class="num">${fmtNum(tax.eduCess)}</td></tr>
         <tr class="total-row"><td>14. Total Tax Payable (12 + 13)</td><td class="num"></td><td class="num">${fmtNum(tax.totalTaxPayable)}</td></tr>
-        <tr><td>15. Less: Advance Tax / TDS Paid during FY ${m.fy || "2025-2026"}</td><td class="num"></td><td class="num">${fmtNum(totalTdsPaid)}</td></tr>
+        <tr><td>15. Less: Advance Tax / TDS Paid during FY ${matchedFy}</td><td class="num"></td><td class="num">${fmtNum(totalTdsPaid)}</td></tr>
         <tr class="total-row"><td>16. Net Tax Payable / (Refundable) (14 - 15)</td><td class="num"></td><td class="num">${fmtNum(netBalancePayable)}</td></tr>
       `;
 
       document.getElementById("f16TdsDepositBody").innerHTML = `
-        <tr><td class="center">1</td><td>Advance Tax Deducted from April 2025 to January 2026</td><td class="num">${fmtNum(advanceTdsAprToJan)}</td><td class="num">0</td><td class="num">${fmtNum(advanceTdsAprToJan)}</td></tr>
-        <tr><td class="center">2</td><td>Balance Tax Deducted from February 2026 Salary</td><td class="num">${fmtNum(febBalanceTds)}</td><td class="num">0</td><td class="num">${fmtNum(febBalanceTds)}</td></tr>
+        <tr><td class="center">1</td><td>Advance Tax Deducted (Apr to Jan)</td><td class="num">${fmtNum(advanceTdsAprToJan)}</td><td class="num">0</td><td class="num">${fmtNum(advanceTdsAprToJan)}</td></tr>
+        <tr><td class="center">2</td><td>Balance Tax Deducted (Feb Salary)</td><td class="num">${fmtNum(febBalanceTds)}</td><td class="num">0</td><td class="num">${fmtNum(febBalanceTds)}</td></tr>
         <tr class="total-row"><td colspan="2">Total Tax Deducted &amp; Deposited (Rs.)</td><td class="num">${fmtNum(totalTdsPaid)}</td><td class="num">0</td><td class="num">${fmtNum(totalTdsPaid)}</td></tr>
       `;
 
-      document.getElementById("f12Fy").textContent = m.fy || "2025-2026";
-      document.getElementById("f12Ay").textContent = m.ay || "2026-27";
+      document.getElementById("f12Fy").textContent = matchedFy;
+      document.getElementById("f12Ay").textContent = rule.ay;
       document.getElementById("f12EmpName").textContent = `${m.empName || ""} — ${m.designation || ""}`;
       document.getElementById("f12EmpPan").textContent = empPan || "-";
       document.getElementById("f12Office").textContent = `${officeName} (${m.ddoName || "B.E.O. REHLI"})`;
-      document.getElementById("f12Place").textContent = "Rehli";
-      document.getElementById("f12Date").textContent = todayStr;
       document.getElementById("f12SigEmp").textContent = m.empName || "";
 
       const regularSalarySum = Math.round(totals.basicPay + totals.gradePay + totals.da + totals.ca + totals.cca + totals.hra + totals.interimRelief);
       const arrearsOtherSum = Math.round(totals.otherPayment);
+
+      const slabHtml12c = tax.slabBreakdown.map((sl, idx) => `
+        <tr class="slab-sub">
+          <td class="center">(${idx + 1})</td>
+          <td>${sl.label} (Taxable: Rs. ${fmtNum(sl.taxableAmt)})</td>
+          <td class="num">${fmtNum(sl.taxAmt)}</td>
+        </tr>
+      `).join("");
 
       document.getElementById("f12Body").innerHTML = `
         <tr><td class="center bold">1</td><td class="bold" colspan="2">Income from Salary u/s 17(1)</td></tr>
@@ -2932,20 +3144,15 @@
         <tr><td class="center">3</td><td>Net Taxable Income from House Property / Capital Gains</td><td class="num">0</td></tr>
         <tr><td class="center">4</td><td>Income from Other Sources (Interest, etc.)</td><td class="num">${fmtNum(otherIncome)}</td></tr>
         <tr class="total-row"><td class="center">5</td><td>Gross Total Income</td><td class="num">${fmtNum(balanceAfterHra + otherIncome)}</td></tr>
-        <tr><td class="center">6</td><td>Less: Standard Deduction u/s 16(ia) (Max Rs. 75,000)</td><td class="num">${fmtNum(stdDeduction)}</td></tr>
+        <tr><td class="center">6</td><td>Less: Standard Deduction u/s 16(ia) (Max Rs. ${fmtNum(rule.stdDeduction)})</td><td class="num">${fmtNum(stdDeduction)}</td></tr>
         <tr class="total-row"><td class="center">7</td><td>Net Taxable Income (Rounded off to nearest Rs. 10 u/s 288B)</td><td class="num">${fmtNum(totalIncomeRounded)}</td></tr>
-        <tr><td class="center bold">8</td><td class="bold" colspan="2">Slab-wise Tax Computation (New Tax Regime):</td></tr>
-        <tr class="slab-sub"><td class="center">(i)</td><td>Up to Rs. 4,00,000 — NIL</td><td class="num">0</td></tr>
-        <tr class="slab-sub"><td class="center">(ii)</td><td>Rs. 4,00,001 to Rs. 8,00,000 @ 5% (on Rs. ${fmtNum(tax.slab1Amt)})</td><td class="num">${fmtNum(tax.slab1Tax)}</td></tr>
-        <tr class="slab-sub"><td class="center">(iii)</td><td>Rs. 8,00,001 to Rs. 12,00,000 @ 10% (on Rs. ${fmtNum(tax.slab2Amt)})</td><td class="num">${fmtNum(tax.slab2Tax)}</td></tr>
-        <tr class="slab-sub"><td class="center">(iv)</td><td>Rs. 12,00,001 to Rs. 16,00,000 @ 15% (on Rs. ${fmtNum(tax.slab3Amt)})</td><td class="num">${fmtNum(tax.slab3Tax)}</td></tr>
-        <tr class="slab-sub"><td class="center">(v)</td><td>Rs. 16,00,001 to Rs. 20,00,000 @ 20% (on Rs. ${fmtNum(tax.slab4Amt)})</td><td class="num">${fmtNum(tax.slab4Tax)}</td></tr>
-        <tr class="slab-sub"><td class="center">(vi)</td><td>Above Rs. 20,00,000 @ 25% / 30% (on Rs. ${fmtNum(tax.slab5Amt + tax.slab6Amt)})</td><td class="num">${fmtNum(tax.slab5Tax + tax.slab6Tax)}</td></tr>
+        <tr><td class="center bold">8</td><td class="bold" colspan="2">Slab-wise Tax Computation (FY ${matchedFy}):</td></tr>
+        ${slabHtml12c}
         <tr><td class="center">9</td><td class="bold">Total Tax Calculated on Taxable Income</td><td class="num bold">${fmtNum(tax.totalSlabTax)}</td></tr>
-        <tr><td class="center">10</td><td>Less: Rebate u/s 87A (Up to Rs. 60,000 where taxable income &le; Rs. 12,00,000)</td><td class="num">${fmtNum(tax.rebate87A)}</td></tr>
+        <tr><td class="center">10</td><td>Less: Rebate u/s 87A (Up to Rs. ${fmtNum(rule.maxRebateAmount)} where income &le; Rs. ${fmtNum(rule.rebateLimitIncome)})</td><td class="num">${fmtNum(tax.rebate87A)}</td></tr>
         <tr><td class="center">11</td><td>Add: Health &amp; Education Cess @ 4%</td><td class="num">${fmtNum(tax.eduCess)}</td></tr>
         <tr class="total-row"><td class="center">12</td><td>Total Income Tax Payable (9 - 10 + 11)</td><td class="num">${fmtNum(tax.totalTaxPayable)}</td></tr>
-        <tr><td class="center">13</td><td>Less: Advance Tax / TDS Paid during FY ${m.fy || "2025-2026"}</td><td class="num">${fmtNum(totalTdsPaid)}</td></tr>
+        <tr><td class="center">13</td><td>Less: Advance Tax / TDS Paid during FY ${matchedFy}</td><td class="num">${fmtNum(totalTdsPaid)}</td></tr>
         <tr class="total-row"><td class="center">14</td><td>Net Income Tax Payable / (Refundable)</td><td class="num">${fmtNum(netBalancePayable)}</td></tr>
       `;
     }
