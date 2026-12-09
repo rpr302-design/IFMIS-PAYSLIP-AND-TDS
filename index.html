@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IFMIS Payslip &amp; TDS — Roshan Prajapati (Rehli Technical)</title>
+  <title>Payslip, Form 16 &amp; Form 12C — Created by Rehli Technical Roshan Prajapati</title>
+  <!-- Excel (.xls / .xlsx / .csv) पढ़ने और PDF डाउनलोड के लिए लाइब्रेरी -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style id="dynamicPrintStyle">
-    @page { size: A4 landscape; margin: 6mm; }
+    @page { size: A4 landscape; margin: 5mm; }
   </style>
   <style>
     :root {
       --primary: #1a4b84;
-      --primary-dark: #0f294a;
+      --primary-dark: #103259;
       --accent: #0d8a55;
       --purple: #5b21b6;
       --pink: #be185d;
-      --bg: #eef2f6;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --border: #cbd5e1;
       --text: #0f172a;
@@ -30,50 +32,58 @@
       color: var(--text);
     }
 
-    .top-slide-bar {
+    /* धीमी गति से चलता हुआ बड़ा स्लाइड बैनर */
+    .large-slide-banner {
       background: #0f172a;
-      color: #fde047;
+      color: #ffffff;
       overflow: hidden;
       white-space: nowrap;
-      padding: 6px 0;
       border-bottom: 2px solid #f59e0b;
+      padding: 6px 0;
     }
 
-    .top-slide-text {
+    .large-slide-track {
       display: inline-block;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #fde047;
       padding-left: 100%;
-      animation: slowSlide 38s linear infinite;
+      animation: slideSlowly 36s linear infinite;
     }
 
-    @keyframes slowSlide {
+    @keyframes slideSlowly {
       0% { transform: translateX(0%); }
       100% { transform: translateX(-200%); }
     }
 
-    .header-bar {
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
       background: var(--primary);
-      color: #ffffff;
+      color: #fff;
       padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
-    .brand-title { font-size: 16px; font-weight: 700; }
-    .brand-sub { font-size: 12px; color: #fde047; font-weight: 700; margin-top: 2px; }
+    .brand-block { display: flex; flex-direction: column; }
+    .toolbar-title { font-size: 15px; font-weight: 700; }
+    .software-creator { font-size: 12px; font-weight: 700; color: #fde047; margin-top: 2px; }
 
-    .btn-row {
+    .btn-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
       align-items: center;
+      gap: 6px;
     }
 
-    button, input[type="text"], input[type="number"], input[type="file"] {
+    button, select, input[type="text"], input[type="number"], input[type="file"] {
       border-radius: 5px;
       font-size: 12px;
       font-family: inherit;
@@ -81,323 +91,727 @@
 
     button {
       border: none;
-      padding: 7px 12px;
-      font-weight: 700;
+      padding: 7px 11px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-white { background: #ffffff; color: var(--primary-dark); }
-    .btn-green { background: var(--accent); color: #ffffff; }
-    .btn-blue { background: #0284c7; color: #ffffff; }
-    .btn-amber { background: #f59e0b; color: #0f172a; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .container {
-      max-width: 1450px;
-      margin: 12px auto 24px;
-      padding: 0 12px;
+    .btn-light { background: #ffffff; color: var(--primary-dark); }
+    .btn-add { background: #0284c7; color: #ffffff; }
+    .btn-save { background: #0d8a55; color: #ffffff; }
+    .btn-update { background: #4f46e5; color: #ffffff; }
+    .btn-feb { background: #b45309; color: #ffffff; }
+    .btn-pdf-pay { background: var(--accent); color: #ffffff; }
+    .btn-pdf-16 { background: var(--purple); color: #ffffff; }
+    .btn-pdf-12c { background: var(--pink); color: #ffffff; }
+    .btn-print { background: #f59e0b; color: #111827; }
+
+    .round-loader-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
     }
 
-    .box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-    }
-
-    .input-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 820px) {
-      .input-grid { grid-template-columns: 1fr; }
-    }
-
-    .upload-zone {
-      border: 2px dashed #1a4b84;
-      border-radius: 8px;
-      padding: 12px;
-      background: #f8fafc;
-    }
-
-    textarea {
-      width: 100%;
-      height: 105px;
-      border: 1px solid #94a3b8;
-      border-radius: 6px;
-      padding: 8px;
-      font-size: 11px;
-      font-family: monospace;
-      resize: vertical;
-      margin-top: 6px;
-    }
-
-    #statusBar {
+    .round-loader-box {
+      background: #ffffff;
+      padding: 18px 24px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
       font-size: 13px;
       font-weight: 700;
       color: var(--primary-dark);
-      margin-bottom: 10px;
     }
 
-    .doc-card {
-      position: relative;
-      background: var(--card);
+    .round-spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #cbd5e1;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spinRound 0.8s linear infinite;
+    }
+
+    @keyframes spinRound {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .feb-check-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .feb-check-card {
+      background: #ffffff;
+      border-radius: 10px;
+      max-width: 560px;
+      width: 100%;
+      padding: 16px 18px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+      border-top: 4px solid #b45309;
+    }
+
+    .feb-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 12.5px;
+    }
+
+    .feb-manual-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .feb-manual-box input {
+      border: 1px solid #94a3b8;
+      padding: 5px 8px;
+      width: 150px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .panel {
+      max-width: 1450px;
+      margin: 10px auto 0;
+      padding: 0 12px;
+    }
+
+    .card-bar {
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 18px;
-      overflow-x: auto;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
 
-    .dark-watermark-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 5;
-      display: flex;
-      flex-wrap: wrap;
-      align-content: space-around;
-      justify-content: space-around;
-      opacity: 0.12;
-      user-select: none;
-    }
-
-    .dark-watermark-item {
-      font-size: 22px;
-      font-weight: 900;
-      color: #000000;
-      transform: rotate(-24deg);
-      letter-spacing: 2px;
-      padding: 12px 18px;
-      white-space: nowrap;
-    }
-
-    .doc-content-above-wm {
-      position: relative;
-      z-index: 6;
-    }
-
-    .doc-top-bar {
+    .flex-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .controls-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .controls-inline select, .controls-inline input {
+      border: 1px solid #94a3b8;
+      padding: 5px 7px;
+      background: #fff;
+    }
+
+    .import-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 850px) {
+      .import-grid { grid-template-columns: 1fr; }
+    }
+
+    .excel-browse-box {
+      border: 2px dashed #1a4b84;
+      border-radius: 6px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .paste-box textarea {
+      width: 100%;
+      height: 95px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 8px;
+      font-size: 11px;
+      font-family: monospace;
+      resize: vertical;
+    }
+
+    .feb-alert-banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 9px 12px;
       margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .scale-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #statusMsg {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 8px 14px;
+      border-radius: 6px 6px 0 0;
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .doc-card {
+      position: relative;
+      background: var(--card);
+      padding: 14px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    /* डार्क प्रिंट वॉटरमार्क */
+    .watermark-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: space-around;
+      justify-content: space-around;
+      opacity: 0.1;
+      user-select: none;
+    }
+
+    .watermark-item {
+      font-size: 22px;
+      font-weight: 900;
+      color: #000000;
+      transform: rotate(-24deg);
+      letter-spacing: 2px;
+      padding: 14px 20px;
+      white-space: nowrap;
+    }
+
+    .doc-inner {
+      position: relative;
+      z-index: 5;
+    }
+
+    .portrait-sheet {
+      width: 210mm;
+      max-width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .doc-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       padding-bottom: 8px;
+      margin-bottom: 10px;
       border-bottom: 1px solid #e2e8f0;
     }
 
-    .doc-label {
+    .doc-badge {
+      font-size: 12px;
       font-weight: 700;
-      font-size: 13px;
       color: var(--primary-dark);
       background: #eff6ff;
       padding: 4px 10px;
       border-radius: 4px;
     }
 
-    .top-title { text-align: center; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
-    .sub-title { text-align: center; font-weight: 700; font-size: 12px; margin-bottom: 6px; }
-    .fy-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 6px; }
+    .top-heading { text-align: center; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+    .sub-heading { text-align: center; font-weight: 700; font-size: 12px; margin-bottom: 8px; }
+    .fy-bar { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 6px; }
 
-    .meta-tbl, .pay-tbl, .tds-tbl {
+    .meta-table, .pay-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
-    .meta-tbl td { border: 1px solid #94a3b8; padding: 4px 6px; font-size: 11px; }
-    .meta-lbl { font-weight: 700; background: #f8fafc; white-space: nowrap; }
+    .meta-table td { border: 1px solid var(--border); padding: 4px 6px; font-size: 11px; }
+    .meta-label { font-weight: 700; background: #f8fafc; white-space: nowrap; }
 
-    .pay-tbl th, .pay-tbl td { border: 1px solid #475569; padding: 4px 5px; font-size: 10.5px; }
-    .pay-tbl th { background: #e2e8f0; font-weight: 700; text-align: center; }
-    .col-no-row td { background: #f1f5f9; font-weight: 700; text-align: center; font-size: 9.5px; }
-
-    .portrait-wrap {
-      width: 210mm;
-      max-width: 100%;
-      margin: 0 auto;
+    .inline-input {
+      width: 100%;
+      border: 1px dashed #94a3b8;
+      border-radius: 3px;
+      padding: 2px 5px;
+      font-size: 11px;
+      background: #fffef7;
     }
 
-    .form-frame {
+    .pay-table th, .pay-table td { border: 1px solid #64748b; padding: 4px 5px; font-size: 10.5px; }
+    .pay-table th { background: #e2e8f0; font-weight: 700; text-align: center; vertical-align: middle; }
+    .col-num-row td { background: #f1f5f9; font-weight: 700; text-align: center; font-size: 9.5px; }
+
+    .feb-bottom-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px dashed #64748b;
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-box {
       border: 1.5px solid #000000;
       padding: 8px 10px;
       color: #000000;
-      background: rgba(255, 255, 255, 0.92);
     }
 
-    .form-h1 { text-align: center; font-weight: 700; font-size: 14px; }
-    .form-h2 { text-align: center; font-size: 9.5px; margin-bottom: 6px; line-height: 1.25; }
+    .form-header-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+    }
 
-    .tds-tbl th, .tds-tbl td {
+    .form-header-sub {
+      text-align: center;
+      font-size: 9.5px;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .f-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 5px;
+    }
+
+    .f-table th, .f-table td {
       border: 1px solid #1e293b;
       padding: 3px 5px;
       font-size: 9px;
       line-height: 1.25;
+      vertical-align: middle;
     }
 
-    .tds-tbl th { background: #e2e8f0; font-weight: 700; text-align: left; }
-    .banner-row th { background: #dbeafe !important; text-align: center !important; font-size: 9.5px !important; }
-    .slab-row td { background: #f8fafc; font-size: 8.5px; padding: 2px 5px; }
+    .f-table th {
+      background: #e2e8f0;
+      font-weight: 700;
+      text-align: left;
+    }
 
-    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .center { text-align: center; }
-    .bold { font-weight: 700; }
-    .total-tr td { font-weight: 700; background: #eef2ff; }
+    .sec-banner {
+      background: #dbeafe !important;
+      font-weight: 700;
+      text-align: center !important;
+      font-size: 9.3px !important;
+    }
 
-    .print-footer-name {
+    .slab-sub td {
+      background: #f8fafc;
+      font-size: 8.5px;
+      padding: 2px 5px;
+    }
+
+    .ver-box {
+      font-size: 8.8px;
+      line-height: 1.35;
+      margin-top: 6px;
+      border-top: 1px solid #334155;
+      padding-top: 5px;
+    }
+
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      margin-top: 16px;
+    }
+
+    .print-bottom-credit {
       text-align: center;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       color: #0f172a;
-      margin-top: 8px;
+      margin-top: 10px;
       padding-top: 4px;
-      border-top: 1px solid #64748b;
+      border-top: 1px dashed #64748b;
+      letter-spacing: 0.2px;
     }
 
-    .page-footer {
+    .software-footer {
       text-align: center;
       font-size: 12px;
       font-weight: 700;
       color: #334155;
-      padding: 12px 0 20px;
+      padding: 10px 0 22px;
     }
 
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+    .bold { font-weight: 700; }
+    .total-row td { font-weight: 700; background: #eef2ff; }
+    .hidden { display: none !important; }
+
     @media print {
-      .top-slide-bar, .header-bar, .box, #statusBar, .doc-top-bar, .page-footer, .no-print {
+      .large-slide-banner, .toolbar, .card-bar, .feb-alert-banner, .feb-bottom-box,
+      .feb-check-modal, #statusMsg, .tabs, .doc-header-actions, .software-footer,
+      .round-loader-backdrop, .no-print {
         display: none !important;
       }
       body { background: #ffffff; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
+      .panel { max-width: 100%; margin: 0; padding: 0; }
       .doc-card {
-        border: none;
         box-shadow: none;
         margin: 0;
         padding: 0;
+        border: none;
         page-break-after: always;
       }
       .doc-card:last-child { page-break-after: auto; }
-      .portrait-wrap { width: 100%; max-width: 100%; }
-
-      .dark-watermark-layer {
-        display: flex !important;
-        opacity: 0.28 !important;
+      .portrait-sheet { width: 100%; max-width: 100%; }
+      .inline-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
       }
-      .dark-watermark-item {
+      .watermark-overlay {
+        display: flex !important;
+        opacity: 0.26 !important;
+      }
+      .watermark-item {
         color: #000000 !important;
         font-size: 24px !important;
         font-weight: 900 !important;
+      }
+      .print-bottom-credit {
+        display: block !important;
+        font-size: 8.5px !important;
+        color: #0f172a !important;
+        margin-top: 8px !important;
       }
     }
   </style>
 </head>
 <body>
 
-  <div class="top-slide-bar">
-    <div class="top-slide-text">
+  <!-- धीमी गति से चलता हुआ बड़ा स्लाइड बैनर -->
+  <div class="large-slide-banner">
+    <div class="large-slide-track">
       Created by Rehli Technical Roshan Prajapati &nbsp;&nbsp;&bull;&nbsp;&nbsp; Created by Rehli Technical Roshan Prajapati &nbsp;&nbsp;&bull;&nbsp;&nbsp; Created by Rehli Technical Roshan Prajapati
     </div>
   </div>
 
-  <div class="header-bar">
-    <div>
-      <div class="brand-title">IFMIS Payslip &amp; TDS (Form 16 / Form 12C) Portal</div>
-      <div class="brand-sub">Roshan Prajapati &mdash; Rehli Technical | GitHub &amp; Firebase (quiz-50de6)</div>
-    </div>
-    <div class="btn-row">
-      <button class="btn-amber" onclick="printDoc('payslip')">Print Payslip</button>
-      <button class="btn-amber" onclick="printDoc('form16')">Print Form 16 (Portrait)</button>
-      <button class="btn-amber" onclick="printDoc('form12c')">Print Form 12C (Portrait)</button>
-      <button class="btn-green" id="btnFirebaseSave" onclick="saveToFirebaseCloud()">Save to Firebase</button>
+  <!-- गोल राउंड (Spinner) Firebase सेव/लोड सूचक -->
+  <div class="round-loader-backdrop" id="roundLoader">
+    <div class="round-loader-box">
+      <div class="round-spinner"></div>
+      <div id="roundLoaderText">Firebase में डेटा सेव हो रहा है...</div>
     </div>
   </div>
 
-  <div class="container">
-    <div class="box">
-      <div class="input-grid">
-        <div class="upload-zone">
-          <div class="bold" style="font-size:13px; color:#0f294a; margin-bottom:6px;">
-            1. IFMIS पोर्टल से प्राप्त एक्सेल शीट अपलोड करें (.xls, .xlsx, .csv)
+  <!-- माह फरवरी वेतन जोड़ने से पहले टैक्स चेक और सहमति मॉडल -->
+  <div class="feb-check-modal" id="febTaxCheckModal">
+    <div class="feb-check-card">
+      <div class="bold" style="font-size:15px; color:#92400e; margin-bottom:4px;">
+        माह फरवरी (2026-2) का वेतन जोड़ने से पहले इनकम टैक्स जांच
+      </div>
+      <div style="font-size:12px; color:#334155;">
+        माह जनवरी के समान फरवरी का वेतन जोड़ने पर आपकी वार्षिक आय और टैक्स की गणना नीचे दी गई है:
+      </div>
+
+      <div class="feb-summary-grid" id="febTaxSummaryBox"></div>
+
+      <div class="feb-manual-box">
+        <div class="bold" style="margin-bottom:6px; color:#78350f;">
+          सहमति दें या मैनुअल इनकम टैक्स (Feb 2026) दर्ज करें:
+        </div>
+        <div>
+          <label class="bold">फरवरी में काटा जाने वाला Income Tax (Rs.):</label>
+          <input type="number" id="febManualTaxInput" value="0" min="0" />
+        </div>
+        <div style="font-size:11px; color:#475569; margin-top:5px;">
+          (सहमति देने पर ऊपर गणना के अनुसार शेष टैक्स अपने आप भर जाएगा; आप इसे मैनुअली बदल भी सकते हैं।)
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeFebTaxModal()">रद्द करें</button>
+        <button class="btn-update" onclick="confirmAddFebruaryWithTax(true)">मैनुअल टैक्स के साथ जोड़ें</button>
+        <button class="btn-save" onclick="confirmAddFebruaryWithTax(false)">सहमति दें व फरवरी वेतन जोड़ें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- शीर्ष टूलबार -->
+  <div class="toolbar">
+    <div class="brand-block">
+      <div class="toolbar-title">Payslip, Form 16 &amp; Form 12C Generator (Firebase &amp; GitHub)</div>
+      <div class="software-creator">Created by Rehli Technical Roshan Prajapati</div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-save" onclick="saveRecordToFirebase(false)">Save to Firebase</button>
+      <button class="btn-update" onclick="saveRecordToFirebase(true)">Update Firebase</button>
+      <button class="btn-pdf-pay" onclick="downloadDocPdf('payslipArea', 'Payslip', true)">Payslip PDF</button>
+      <button class="btn-pdf-16" onclick="downloadDocPdf('form16Area', 'Form_16', false)">Form 16 PDF</button>
+      <button class="btn-pdf-12c" onclick="downloadDocPdf('form12cArea', 'Form_12C', false)">Form 12C PDF</button>
+      <button class="btn-print" onclick="printSingleDocument('payslip')">Print Payslip</button>
+      <button class="btn-print" onclick="printSingleDocument('form16')">Print Form 16</button>
+      <button class="btn-print" onclick="printSingleDocument('form12c')">Print Form 12C</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <!-- Excel Browse और Data Paste पैनल (मुख्य स्क्रीन पर सीधे उपलब्ध) -->
+    <div class="card-bar">
+      <div class="import-grid">
+        <div class="excel-browse-box">
+          <div class="bold" style="font-size:13px; color:#103259; margin-bottom:6px;">
+            1. IFMIS Excel फ़ाइल ब्राउज़ / अपलोड करें (.xls, .xlsx, .csv)
           </div>
-          <input type="file" id="ifmisFileInput" accept=".xls,.xlsx,.csv" onchange="handleIfmisFileUpload(event)" />
+          <input type="file" id="excelFileInput" accept=".xls,.xlsx,.csv" onchange="handleExcelBrowse(event)" />
           <div style="font-size:11.5px; color:#475569; margin-top:6px;">
-            फ़ाइल चुनते ही बिना Firebase के तत्काल पे-स्लिप और TDS (Form 16 व Form 12C) तैयार हो जाएगा।
+            फ़ाइल चुनते ही तत्काल Payslip, Form 16 और Form 12C तैयार हो जाएंगे।
           </div>
         </div>
 
-        <div>
-          <div class="bold" style="font-size:13px; color:#0f294a;">
-            2. या IFMIS डेटा सीधे यहाँ पेस्ट करें
+        <div class="paste-box">
+          <div class="bold" style="font-size:13px; color:#103259; margin-bottom:4px;">
+            2. या IFMIS डेटा सीधे यहाँ पेस्ट करें:
           </div>
-          <textarea id="pasteDataArea" placeholder="IFMIS शीट का डेटा यहाँ पेस्ट करें..." oninput="handlePastedInput()"></textarea>
-          <div style="margin-top:6px; display:flex; gap:8px;">
-            <button class="btn-blue" onclick="handlePastedInput()">तत्काल पे-स्लिप व TDS तैयार करें</button>
-            <button class="btn-white" style="border:1px solid #94a3b8;" onclick="clearInputs()">साफ़ करें</button>
+          <textarea id="pasteInput" placeholder="IFMIS शीट की पंक्तियाँ और कॉलम यहाँ पेस्ट करें..."></textarea>
+          <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-save" onclick="applyPastedData()">पेस्ट डेटा से तत्काल पे-स्लिप तैयार करें</button>
+            <button class="btn-light" style="border:1px solid #94a3b8;" onclick="document.getElementById('pasteInput').value=''">साफ़ करें</button>
           </div>
         </div>
       </div>
     </div>
 
-    <div id="statusBar">कृपया IFMIS एक्सेल फ़ाइल अपलोड करें या डेटा पेस्ट करें।</div>
-
-    <div class="doc-card" id="cardPayslip">
-      <div class="dark-watermark-layer" aria-hidden="true">
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
-      </div>
-
-      <div class="doc-content-above-wm">
-        <div class="doc-top-bar">
-          <span class="doc-label">Annual Pay Slip (Instant from IFMIS)</span>
-          <button class="btn-amber" onclick="printDoc('payslip')">Print Payslip</button>
+    <!-- सत्र (Session) के अनुसार Firebase सर्च, ड्रॉपडाउन और ऊपर ऑफिस नाम बदलने का पैनल -->
+    <div class="card-bar">
+      <div class="flex-row" style="margin-bottom:8px;">
+        <div class="controls-inline">
+          <span class="bold" style="font-size:12px;">ऑफिस नाम बदलें:</span>
+          <input type="text" id="topOfficeInput" value="GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR" oninput="applyTopOfficeChange()" placeholder="ऑफिस का नाम लिखें..." style="width:290px; font-weight:700;" />
         </div>
 
-        <div id="payslipPrintable">
-          <div class="top-title" id="psHeading">OFFICE OF THE PRINCIPAL GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR M.P.</div>
-          <div class="sub-title" id="psSubHeading">Annual Pay Details</div>
-          <div class="fy-row">
-            <div>Financial Year : <span id="psFy">-</span></div>
-            <div>Assessment Year : <span id="psAy">-</span></div>
+        <div class="controls-inline">
+          <span class="bold" style="font-size:12px;">सत्र (Session):</span>
+          <select id="sessionSelect" onchange="onSessionChange()" style="font-weight:700; background:#eff6ff;">
+            <option value="2025-2026" selected>2025-2026</option>
+            <option value="2024-2025">2024-2025</option>
+            <option value="2026-2027">2026-2027</option>
+            <option value="ALL">सभी सत्र (All Sessions)</option>
+          </select>
+
+          <input type="text" id="searchQueryInput" placeholder="Emp Code, Unique ID या Name..." style="width:185px;" />
+          <button class="btn-add" onclick="searchSavedEmployeeInSession()">सत्र में खोजें</button>
+          <select id="savedEmployeeDropdown" onchange="onDropdownSelectEmployee(this.value)" style="min-width:240px;">
+            <option value="">-- इस सत्र के सेव कर्मचारी चुनें --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex-row">
+        <!-- ड्रॉपडाउन के साथ Add बटन (Pay Bill चुनने पर केवल ज़रूरी कॉलम) -->
+        <div class="controls-inline">
+          <span class="bold" style="font-size:12px;">अन्य वेतन / एरियर जोड़ें:</span>
+          <select id="addTypeDropdown" onchange="toggleAddFieldsByType()">
+            <option value="Pay Bill">Pay Bill (वेतन पे बिल)</option>
+            <option value="DA Arrear Bill">DA Arrear Bill</option>
+            <option value="Arrear Bill">Arrear Bill</option>
+            <option value="Bonus / Other Allowance">Bonus / Other Allowance</option>
+          </select>
+
+          <input type="text" id="addMonth" placeholder="Month (e.g. 2026-2)" style="width:110px;" />
+          <input type="number" id="addBasic" placeholder="Basic Pay" style="width:90px;" />
+          <input type="number" id="addDa" placeholder="DA" style="width:85px;" />
+
+          <span id="payBillEssentialGroup" class="controls-inline">
+            <input type="number" id="addHra" placeholder="HRA" style="width:75px;" />
+            <input type="number" id="addCca" placeholder="CCA" style="width:75px;" />
+            <input type="number" id="addCa" placeholder="CA" style="width:75px;" />
+            <input type="number" id="addGis" placeholder="GIS" style="width:75px;" />
+            <input type="number" id="addNps" placeholder="NPS/GPF" style="width:85px;" />
+            <input type="number" id="addPt" placeholder="Prof. Tax" style="width:80px;" />
+            <input type="number" id="addIt" placeholder="Income Tax" style="width:85px;" />
+          </span>
+
+          <span id="arrearExtraGroup" class="controls-inline hidden">
+            <input type="number" id="addOther" placeholder="Other Amt" style="width:90px;" />
+          </span>
+
+          <button class="btn-add" onclick="addCustomRow()">Add</button>
+        </div>
+
+        <!-- प्रिंट साइज नियंत्रण -->
+        <div class="scale-control">
+          <span>प्रिंट साइज (1 पेज):</span>
+          <input type="range" id="printScaleRange" min="65" max="110" value="100" oninput="updateScale(this.value)" />
+          <span id="printScaleLabel">100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form 16 & 12C के लिए अतिरिक्त विवरण -->
+    <div class="card-bar">
+      <div class="controls-inline">
+        <span class="bold" style="font-size:12px;">Form 16 / 12C विवरण:</span>
+        <input type="number" id="inpHraExempt" placeholder="HRA Exempt u/s 10(13A) (0)" style="width:165px;" oninput="syncForms()" />
+        <input type="number" id="inpOtherIncome" placeholder="Other Income (0)" style="width:130px;" oninput="syncForms()" />
+        <input type="number" id="inpFebTds" placeholder="Feb 2026 Balance TDS (0)" style="width:155px;" oninput="syncForms()" />
+        <input type="text" id="inpDdoOfficer" value="Swati Dubey (B.E.O. REHLI)" placeholder="Certifying Officer Name" style="width:185px;" oninput="syncForms()" />
+      </div>
+    </div>
+
+    <!-- यदि माह फरवरी का वेतन नहीं जुड़ा है तो संदेश -->
+    <div class="feb-alert-banner hidden" id="febMissingAlert">
+      <div>माह जनवरी का वेतन माह फरवरी के वेतन समान है इसे ही जोड़े</div>
+      <button class="btn-feb" onclick="openFebruaryTaxCheck()">माह फरवरी का वेतन जोड़ें (टैक्स जांच के साथ)</button>
+    </div>
+
+    <div id="statusMsg">कृपया IFMIS Excel फ़ाइल अपलोड करें, डेटा पेस्ट करें, या ऊपर सत्र चुनकर Firebase से कर्मचारी खोजें।</div>
+
+    <!-- व्यू टैब्स -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">सभी एक साथ (Payslip + Form 16 + Form 12C)</button>
+      <button class="tab-btn" id="tabPay" onclick="switchTab('pay')">केवल Pay Slip (Landscape)</button>
+      <button class="tab-btn" id="tab16" onclick="switchTab('16')">केवल Form 16 (Portrait 1-Page)</button>
+      <button class="tab-btn" id="tab12c" onclick="switchTab('12c')">केवल Form 12C (Portrait 1-Page)</button>
+    </div>
+
+    <!-- 1. PAYSLIP CARD -->
+    <div class="doc-card scalable-doc" id="cardPayslip">
+      <div class="watermark-overlay" aria-hidden="true">
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
+      </div>
+
+      <div class="doc-inner">
+        <div class="doc-header-actions">
+          <span class="doc-badge">Annual Pay Slip (A4 Landscape - Single Page Fit)</span>
+          <div class="btn-group">
+            <button class="btn-save" onclick="saveRecordToFirebase(false)">Save</button>
+            <button class="btn-update" onclick="saveRecordToFirebase(true)">Update</button>
+            <button class="btn-pdf-pay" onclick="downloadDocPdf('payslipArea', 'Payslip', true)">Payslip PDF</button>
+            <button class="btn-print" onclick="printSingleDocument('payslip')">Print Payslip</button>
+          </div>
+        </div>
+
+        <div id="payslipArea">
+          <div class="top-heading" id="lblHeading">OFFICE OF THE PRINCIPAL GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR M.P.</div>
+          <div class="sub-heading" id="lblSubHeading">Annual Pay Details For Financial Year 2025-2026</div>
+          <div class="fy-bar">
+            <div>Financial Year : <span id="lblFy">2025-2026</span></div>
+            <div>Assessment Year : <span id="lblAy">2026-27</span></div>
           </div>
 
-          <table class="meta-tbl">
+          <table class="meta-table">
             <tr>
-              <td class="meta-lbl">Employee Name</td>
-              <td class="bold" id="psEmpName">-</td>
-              <td class="meta-lbl">Office / DDO</td>
-              <td id="psOffice">-</td>
-              <td class="meta-lbl">DDO Code</td>
-              <td id="psDdoCode">-</td>
+              <td class="meta-label">Employee Name</td>
+              <td><input type="text" class="inline-input" id="mEmpName" oninput="syncMetaInputs()" placeholder="Employee Name" /></td>
+              <td class="meta-label">Office Name</td>
+              <td id="mOffice">GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR</td>
+              <td class="meta-label">DDO Code / TAN</td>
+              <td id="mDdoCode">3302003009</td>
             </tr>
             <tr>
-              <td class="meta-lbl">Designation</td>
-              <td id="psDesig">-</td>
-              <td class="meta-lbl">Employee Code</td>
-              <td id="psEmpCode">-</td>
-              <td class="meta-lbl">Bank A/c No.</td>
-              <td id="psBank">-</td>
+              <td class="meta-label">Designation</td>
+              <td><input type="text" class="inline-input" id="mDesig" oninput="syncMetaInputs()" placeholder="Designation" /></td>
+              <td class="meta-label">DDO Name</td>
+              <td id="mDdoName">B.E.O.REHLI</td>
+              <td class="meta-label">DDO PAN</td>
+              <td><input type="text" class="inline-input" id="mDdoPan" oninput="syncForms()" placeholder="DDO PAN" /></td>
             </tr>
             <tr>
-              <td class="meta-lbl">GPF / PRAN</td>
-              <td id="psGpfPran">-</td>
-              <td class="meta-lbl">Treasury</td>
-              <td id="psTreasury">-</td>
-              <td class="meta-lbl">Category</td>
-              <td>Normal Individual</td>
+              <td class="meta-label">Unique ID</td>
+              <td><input type="text" class="inline-input" id="mUniqueId" oninput="syncMetaInputs()" placeholder="Unique ID" /></td>
+              <td class="meta-label">BANK AC NO</td>
+              <td id="mBank"></td>
+              <td class="meta-label">Place</td>
+              <td id="mPlace">Sagar Treasury</td>
+            </tr>
+            <tr>
+              <td class="meta-label">Treasury / Emp Code</td>
+              <td><input type="text" class="inline-input" id="mEmpCode" oninput="syncMetaInputs()" placeholder="Employee Code" /></td>
+              <td class="meta-label">IFSC CODE</td>
+              <td><input type="text" class="inline-input" id="mIfsc" placeholder="IFSC CODE" /></td>
+              <td class="meta-label">PAN No.</td>
+              <td><input type="text" class="inline-input" id="mPan" oninput="syncForms()" placeholder="PAN No." /></td>
+            </tr>
+            <tr>
+              <td class="meta-label">CONTRIBUTION TYPES</td>
+              <td id="mContrib">NPS</td>
+              <td class="meta-label">Status / Category</td>
+              <td id="mCat">Normal Individual</td>
+              <td class="meta-label">MOBILE</td>
+              <td><input type="text" class="inline-input" id="mMobile" placeholder="Mobile No." /></td>
             </tr>
           </table>
 
-          <table class="pay-tbl">
+          <table class="pay-table">
             <thead>
               <tr>
                 <th rowspan="2">S. No.</th>
@@ -412,164 +826,229 @@
               <tr>
                 <th>Basic Pay</th>
                 <th>Grade Pay</th>
-                <th>DA</th>
+                <th>Dearness Allowance</th>
                 <th>CA</th>
                 <th>CCA</th>
                 <th>HRA</th>
                 <th>Interim Relief</th>
                 <th>Other</th>
                 <th>GPF</th>
-                <th>NPS Ded.</th>
+                <th>NPS Deduction</th>
                 <th>GIS</th>
                 <th>Recovery</th>
                 <th>Recoveries</th>
                 <th>Advance</th>
-                <th>Prof. Tax</th>
+                <th>Professional Tax</th>
                 <th>Income Tax</th>
-                <th>Other Ded.</th>
+                <th>Other Deduction</th>
               </tr>
             </thead>
-            <tbody id="psBody"></tbody>
+            <tbody id="payBody"></tbody>
           </table>
 
-          <div class="print-footer-name">Created by Rehli Technical Roshan Prajapati</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="doc-card" id="cardForm16">
-      <div class="dark-watermark-layer" aria-hidden="true">
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
-      </div>
-
-      <div class="doc-content-above-wm">
-        <div class="doc-top-bar">
-          <span class="doc-label">FORM NO. 16 (English - A4 Portrait)</span>
-          <button class="btn-amber" onclick="printDoc('form16')">Print Form 16 (Portrait)</button>
+          <div class="print-bottom-credit">Created by Rehli Technical Roshan Prajapati</div>
         </div>
 
-        <div class="portrait-wrap">
-          <div id="form16Printable" class="form-frame">
-            <div class="form-h1">FORM NO. 16</div>
-            <div class="form-h2">
-              [See rule 31(1)(a)]<br />
-              Certificate under section 203 of the Income-tax Act, 1961 for tax deducted at source from income chargeable under the head “Salaries”
-            </div>
-
-            <table class="tds-tbl">
-              <tr>
-                <th style="width:50%;">Name and address of the Employer</th>
-                <th style="width:50%;">Name and designation of the Employee</th>
-              </tr>
-              <tr>
-                <td id="f16EmpBlock">-</td>
-                <td id="f16StaffBlock">-</td>
-              </tr>
-              <tr>
-                <th>DDO / TAN Code</th>
-                <th>Financial Year &amp; Assessment Year</th>
-              </tr>
-              <tr>
-                <td id="f16Tan">-</td>
-                <td id="f16FyAy">-</td>
-              </tr>
-            </table>
-
-            <table class="tds-tbl">
-              <tr class="banner-row">
-                <th colspan="3">DETAILS OF SALARY PAID AND TAX COMPUTATION (ENGLISH)</th>
-              </tr>
-              <tr>
-                <th style="width:70%;">Particulars</th>
-                <th style="width:15%; text-align:right;">Amount (Rs.)</th>
-                <th style="width:15%; text-align:right;">Total (Rs.)</th>
-              </tr>
-              <tbody id="f16Rows"></tbody>
-            </table>
-
-            <div style="font-size:9px; margin-top:6px;">
-              <b>VERIFICATION:</b> I certify that the particulars given above are true and correct based on salary records.
-              <div style="display:flex; justify-content:space-between; margin-top:14px;">
-                <div>Place: Rehli</div>
-                <div class="bold">Signature of Person Responsible for Deduction of Tax</div>
-              </div>
-            </div>
-
-            <div class="print-footer-name">Created by Rehli Technical Roshan Prajapati</div>
+        <div class="feb-bottom-box" id="febBottomSection">
+          <div style="font-size:12px; font-weight:700; color:#1e293b;">
+            माह फरवरी का वेतन जोड़ें: <span style="font-weight:400;">(पहले बनने वाला टैक्स व शेष राशि देखें, फिर सहमति या मैनुअल टैक्स से जोड़ें)</span>
+          </div>
+          <div class="controls-inline">
+            <button class="btn-feb" onclick="openFebruaryTaxCheck()">माह फरवरी का वेतन जोड़ें (टैक्स जांच के साथ)</button>
+            <button class="btn-save" onclick="saveRecordToFirebase(false)">Save</button>
+            <button class="btn-update" onclick="saveRecordToFirebase(true)">Update</button>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="doc-card" id="cardForm12c">
-      <div class="dark-watermark-layer" aria-hidden="true">
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
-        <div class="dark-watermark-item">ROSHAN PRAJAPATI</div>
-        <div class="dark-watermark-item">REHLI TECHNICAL</div>
+    <!-- 2. FORM 16 CARD (ENGLISH - PORTRAIT SINGLE PAGE) -->
+    <div class="doc-card scalable-doc" id="cardForm16">
+      <div class="watermark-overlay" aria-hidden="true">
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
       </div>
 
-      <div class="doc-content-above-wm">
-        <div class="doc-top-bar">
-          <span class="doc-label">FORM NO. 12C (English - A4 Portrait)</span>
-          <button class="btn-amber" onclick="printDoc('form12c')">Print Form 12C (Portrait)</button>
+      <div class="doc-inner">
+        <div class="doc-header-actions">
+          <span class="doc-badge">FORM NO. 16 (English - A4 Portrait Single Page)</span>
+          <div class="btn-group">
+            <button class="btn-pdf-16" onclick="downloadDocPdf('form16Area', 'Form_16', false)">Form 16 PDF</button>
+            <button class="btn-print" onclick="printSingleDocument('form16')">Print Form 16 (Portrait)</button>
+          </div>
         </div>
 
-        <div class="portrait-wrap">
-          <div id="form12cPrintable" class="form-frame">
-            <div class="form-h1">FORM NO. 12C</div>
-            <div class="form-h2">
-              Statement of Income under section 192(2B) of the Income-tax Act, 1961<br />
-              (To be submitted by Assessee-Employee to the Employer)
-            </div>
+        <div class="portrait-sheet">
+          <div id="form16Area">
+            <div class="form-box">
+              <div class="form-header-title">FORM NO. 16</div>
+              <div class="form-header-sub">
+                [See rule 31(1)(a)]<br />
+                Certificate under section 203 of the Income-tax Act, 1961 for tax deducted at source from income chargeable under the head “Salaries”
+              </div>
 
-            <table class="tds-tbl">
-              <tr>
-                <td style="width:50%;"><b>Employee Name &amp; Designation:</b> <span id="f12Emp">-</span></td>
-                <td style="width:50%;"><b>Financial / Assessment Year:</b> <span id="f12FyAy">-</span></td>
-              </tr>
-              <tr>
-                <td><b>Office / DDO:</b> <span id="f12Office">-</span></td>
-                <td><b>Employee Code:</b> <span id="f12Code">-</span></td>
-              </tr>
-            </table>
+              <table class="f-table">
+                <tr>
+                  <th style="width:50%;">Name and address of the Employer</th>
+                  <th style="width:50%;">Name and designation of the Employee</th>
+                </tr>
+                <tr>
+                  <td id="f16Employer"></td>
+                  <td id="f16Employee"></td>
+                </tr>
+              </table>
 
-            <table class="tds-tbl">
-              <tr>
-                <th style="width:10%;">Item</th>
-                <th style="width:66%;">Particulars of Income, Deductions &amp; Slab-wise Tax</th>
-                <th style="width:24%; text-align:right;">Amount (Rs.)</th>
-              </tr>
-              <tbody id="f12Rows"></tbody>
-            </table>
+              <table class="f-table">
+                <tr>
+                  <th style="width:34%;">PAN No. of the Deductor</th>
+                  <th style="width:33%;">TAN No. of the Deductor</th>
+                  <th style="width:33%;">PAN No. of the Employee</th>
+                </tr>
+                <tr>
+                  <td id="f16DedPan"></td>
+                  <td id="f16DedTan"></td>
+                  <td class="bold" id="f16EmpPan"></td>
+                </tr>
+                <tr>
+                  <th rowspan="2">Acknowledgement Nos. of quarterly TDS statements under section 200(3)</th>
+                  <th colspan="2" class="center">Period with the Employer &amp; Assessment Year</th>
+                </tr>
+                <tr>
+                  <td id="f16Period"></td>
+                  <td class="bold" id="f16Ay"></td>
+                </tr>
+              </table>
 
-            <div style="font-size:9px; margin-top:6px;">
-              <b>DECLARATION:</b> I hereby declare that the information furnished above is true and correct.
-              <div style="display:flex; justify-content:space-between; margin-top:14px;">
-                <div>Place: Rehli</div>
-                <div class="bold">Signature of the Employee</div>
+              <table class="f-table">
+                <tr>
+                  <th colspan="3" class="sec-banner">DETAILS OF SALARY PAID AND ANY OTHER INCOME AND TAX DEDUCTED (NEW TAX REGIME)</th>
+                </tr>
+                <tr>
+                  <th style="width:70%;">Particulars</th>
+                  <th style="width:15%; text-align:right;">Amount (Rs.)</th>
+                  <th style="width:15%; text-align:right;">Total (Rs.)</th>
+                </tr>
+                <tbody id="f16Body"></tbody>
+              </table>
+
+              <table class="f-table">
+                <tr>
+                  <th colspan="5" class="sec-banner">DETAILS OF TAX DEDUCTED AND DEPOSITED INTO CENTRAL GOVERNMENT ACCOUNT</th>
+                </tr>
+                <tr>
+                  <th style="width:8%;">S. No.</th>
+                  <th style="width:46%;">Period / Description</th>
+                  <th style="width:15%; text-align:right;">TDS (Rs.)</th>
+                  <th style="width:15%; text-align:right;">Cess (Rs.)</th>
+                  <th style="width:16%; text-align:right;">Total Deposited (Rs.)</th>
+                </tr>
+                <tbody id="f16TdsDepositBody"></tbody>
+              </table>
+
+              <div class="ver-box">
+                <div class="bold" style="margin-bottom:2px;">VERIFICATION</div>
+                I, <span class="bold" id="f16VerOfficer">Swati Dubey</span>, working in the capacity of
+                <span class="bold" id="f16VerDesig">B.E.O. REHLI</span>, do hereby certify that a sum of Rs.
+                <span class="bold" id="f16VerTax">0</span> has been deducted at source and paid to the credit of the Central Government.
+                I further certify that the information given above is true, complete and correct based on the books of account, documents and other available records.
+                <div class="sig-row">
+                  <div>Place: <span id="f16Place">Rehli</span> &nbsp;&nbsp;|&nbsp;&nbsp; Date: <span id="f16Date"></span></div>
+                  <div style="text-align:right;">
+                    <div class="bold">Signature of the person responsible for deduction of tax</div>
+                    <div>Full Name &amp; Designation: <span id="f16SigOfficer">B.E.O. REHLI</span></div>
+                  </div>
+                </div>
               </div>
             </div>
-
-            <div class="print-footer-name">Created by Rehli Technical Roshan Prajapati</div>
+            <div class="print-bottom-credit">Created by Rehli Technical Roshan Prajapati</div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="page-footer">Created by Rehli Technical Roshan Prajapati</div>
+    <!-- 3. FORM 12C CARD (ENGLISH - PORTRAIT SINGLE PAGE) -->
+    <div class="doc-card scalable-doc" id="cardForm12c">
+      <div class="watermark-overlay" aria-hidden="true">
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
+        <div class="watermark-item">ROSHAN PRAJAPATI</div>
+        <div class="watermark-item">REHLI TECHNICAL</div>
+      </div>
+
+      <div class="doc-inner">
+        <div class="doc-header-actions">
+          <span class="doc-badge">FORM NO. 12C (English - A4 Portrait Single Page)</span>
+          <div class="btn-group">
+            <button class="btn-pdf-12c" onclick="downloadDocPdf('form12cArea', 'Form_12C', false)">Form 12C PDF</button>
+            <button class="btn-print" onclick="printSingleDocument('form12c')">Print Form 12C (Portrait)</button>
+          </div>
+        </div>
+
+        <div class="portrait-sheet">
+          <div id="form12cArea">
+            <div class="form-box">
+              <div class="form-header-title">FORM NO. 12C</div>
+              <div class="form-header-sub">
+                Statement of Income under section 192(2B) of the Income-tax Act, 1961 for the year ending 31st March, 2026<br />
+                (To be submitted by Assessee-Employee to the Employer for computation of income and tax)
+              </div>
+
+              <table class="f-table">
+                <tr>
+                  <td style="width:50%;"><span class="bold">Financial Year:</span> <span id="f12Fy"></span></td>
+                  <td style="width:50%;"><span class="bold">Assessment Year:</span> <span id="f12Ay"></span></td>
+                </tr>
+                <tr>
+                  <td><span class="bold">Name &amp; Designation of Employee:</span><br /><span id="f12EmpName"></span></td>
+                  <td>
+                    <span class="bold">PAN No.:</span> <span class="bold" id="f12EmpPan"></span><br />
+                    <span class="bold">Office / DDO:</span> <span id="f12Office"></span>
+                  </td>
+                </tr>
+              </table>
+
+              <table class="f-table">
+                <tr>
+                  <th style="width:8%;">Item</th>
+                  <th style="width:68%;">Particulars of Income, Deductions &amp; Slab-wise Tax Computation</th>
+                  <th style="width:24%; text-align:right;">Amount (Rs.)</th>
+                </tr>
+                <tbody id="f12Body"></tbody>
+              </table>
+
+              <div class="ver-box">
+                <div class="bold" style="margin-bottom:2px;">VERIFICATION / DECLARATION BY THE EMPLOYEE</div>
+                I hereby declare that what is stated above is true, complete and correct to the best of my knowledge and belief.
+                <div class="sig-row">
+                  <div>Place: <span id="f12Place">Rehli</span> &nbsp;&nbsp;|&nbsp;&nbsp; Date: <span id="f12Date"></span></div>
+                  <div style="text-align:right;">
+                    <div class="bold">Signature of the Assessee (Employee)</div>
+                    <div id="f12SigEmp"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="print-bottom-credit">Created by Rehli Technical Roshan Prajapati</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="software-footer">Created by Rehli Technical Roshan Prajapati</div>
   </div>
 
+  <!-- Firebase Firestore Integration (quiz-50de6) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDocs, query, where, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDIz5LrtNc7ADuh1IwB3rg6tjbeX3o_ioM",
@@ -590,104 +1069,372 @@
       db = null;
     }
 
-    window.saveToFirebaseCloud = async function () {
-      const payload = window.latestPayslipPayload;
-      if (!payload || !payload.rows || payload.rows.length === 0) {
-        alert("पहले IFMIS एक्सेल शीट अपलोड करें या डेटा पेस्ट करें।");
+    const COLLECTION_NAME = "ifmis_payslip_records";
+    let sessionRecordsCache = [];
+
+    function makeDocId(sessionFy, meta) {
+      const fyClean = (sessionFy || "2025-2026").replace(/[^\w\-]+/g, "_");
+      const idPart = (meta.empCode || meta.uniqueId || meta.empName || ("emp_" + Date.now()))
+        .trim().toLowerCase().replace(/[^\w\-]+/g, "_");
+      return `${fyClean}__${idPart}`;
+    }
+
+    window.saveRecordToFirebase = async function (isUpdateMode) {
+      if (!window.currentPayload || !window.currentPayload.meta) {
+        window.setStatus("सेव करने के लिए कोई डेटा उपलब्ध नहीं है।", true);
         return;
       }
       if (!db) {
-        document.getElementById("statusBar").textContent = "Firebase initialized नहीं हो सका; कृपया HTTPS या Firebase Hosting पर खोलें।";
+        window.setStatus("Firebase कनेक्ट नहीं हो सका; कृपया इंटरनेट या HTTPS होस्टिंग जाँचें।", true);
         return;
       }
-      const empKey = (payload.meta.empCode || payload.meta.empName || "employee_" + Date.now()).replace(/[^\w\-]+/g, "_");
+
+      window.syncMetaInputs();
+      const selectedSession = document.getElementById("sessionSelect").value;
+      const activeFy = selectedSession !== "ALL"
+        ? selectedSession
+        : (window.currentPayload.meta.fy || "2025-2026");
+
+      window.currentPayload.meta.fy = activeFy;
+      window.currentPayload.office = (document.getElementById("topOfficeInput").value || window.currentPayload.office || "").trim();
+
+      const m = window.currentPayload.meta;
+      if (!m.empCode && !m.uniqueId && !m.empName) {
+        window.setStatus("कृपया कम से कम Employee Code, Unique ID या Employee Name दर्ज करें।", true);
+        return;
+      }
+
+      const extraFields = {
+        ddoPan: document.getElementById("mDdoPan").value || "",
+        ifsc: document.getElementById("mIfsc").value || "",
+        empPan: document.getElementById("mPan").value || "",
+        mobile: document.getElementById("mMobile").value || "",
+        hraExempt: document.getElementById("inpHraExempt").value || "",
+        otherIncome: document.getElementById("inpOtherIncome").value || "",
+        febTds: document.getElementById("inpFebTds").value || "",
+        ddoOfficer: document.getElementById("inpDdoOfficer").value || ""
+      };
+
+      const docId = makeDocId(activeFy, m);
+
+      window.showRoundLoader(isUpdateMode ? "Firebase में संशोधित डेटा अपडेट हो रहा है..." : "Firebase में डेटा सेव हो रहा है...");
       try {
-        await setDoc(doc(db, "ifmis_payslips", empKey), {
-          meta: payload.meta,
-          rows: payload.rows,
+        await setDoc(doc(db, COLLECTION_NAME, docId), {
+          docId: docId,
+          session: activeFy,
+          empCode: (m.empCode || "").trim(),
+          uniqueId: (m.uniqueId || "").trim(),
+          empName: (m.empName || "").trim(),
+          designation: (m.designation || "").trim(),
+          office: window.currentPayload.office,
+          payload: window.currentPayload,
+          extraFields: extraFields,
           updatedAt: serverTimestamp()
-        });
-        document.getElementById("statusBar").textContent = `Firebase (quiz-50de6) में "${payload.meta.empName || empKey}" का डेटा सेव हो गया है।`;
+        }, { merge: true });
+
+        await window.loadEmployeesForSelectedSession();
+        window.hideRoundLoader();
+        window.setStatus(
+          isUpdateMode
+            ? `सत्र (${activeFy}) में "${m.empName || m.empCode}" का डेटा Firebase में अपडेट हो गया है।`
+            : `सत्र (${activeFy}) में "${m.empName || m.empCode}" का डेटा Firebase में सेव हो गया है।`
+        );
       } catch (err) {
-        document.getElementById("statusBar").textContent = "Firebase Save Error: " + err.message;
+        window.hideRoundLoader();
+        window.setStatus("Firebase त्रुटि: " + err.message, true);
       }
     };
+
+    window.loadEmployeesForSelectedSession = async function () {
+      if (!db) return;
+      const selSession = document.getElementById("sessionSelect").value;
+      const dropdown = document.getElementById("savedEmployeeDropdown");
+      dropdown.innerHTML = `<option value="">-- सत्र (${selSession}) के कर्मचारी लोड हो रहे हैं --</option>`;
+
+      try {
+        const colRef = collection(db, COLLECTION_NAME);
+        const q = selSession === "ALL" ? colRef : query(colRef, where("session", "==", selSession));
+        const snap = await getDocs(q);
+        sessionRecordsCache = [];
+        snap.forEach(d => sessionRecordsCache.push(d.data()));
+
+        dropdown.innerHTML = `<option value="">-- इस सत्र के सेव कर्मचारी चुनें (${sessionRecordsCache.length}) --</option>`;
+        sessionRecordsCache.forEach(rec => {
+          const opt = document.createElement("option");
+          opt.value = rec.docId;
+          opt.textContent = `[${rec.session}] ${rec.empName || "Unnamed"} | Code: ${rec.empCode || "-"} | UID: ${rec.uniqueId || "-"}`;
+          dropdown.appendChild(opt);
+        });
+      } catch (err) {
+        dropdown.innerHTML = `<option value="">-- सूची लोड नहीं हो सकी --</option>`;
+      }
+    };
+
+    window.searchSavedEmployeeInSession = async function () {
+      const qText = (document.getElementById("searchQueryInput").value || "").trim().toLowerCase();
+      const selSession = document.getElementById("sessionSelect").value;
+      if (!qText) {
+        window.setStatus("कृपया खोजने के लिए Employee Code, Unique ID या Name लिखें।", true);
+        return;
+      }
+
+      window.showRoundLoader(`सत्र (${selSession}) में खोजा जा रहा है...`);
+      await window.loadEmployeesForSelectedSession();
+      window.hideRoundLoader();
+
+      const found = sessionRecordsCache.find(rec =>
+        (rec.empCode || "").toLowerCase() === qText ||
+        (rec.uniqueId || "").toLowerCase() === qText ||
+        (rec.empName || "").toLowerCase().includes(qText) ||
+        (rec.empCode || "").toLowerCase().includes(qText) ||
+        (rec.uniqueId || "").toLowerCase().includes(qText)
+      );
+
+      if (!found) {
+        window.setStatus(`सत्र (${selSession}) में "${qText}" के लिए कोई रिकॉर्ड नहीं मिला।`, true);
+        return;
+      }
+
+      applyLoadedRecord(found);
+      window.setStatus(`सत्र (${found.session}) से "${found.empName || found.empCode}" का रिकॉर्ड लोड हो गया है।`);
+    };
+
+    window.onDropdownSelectEmployee = function (docId) {
+      if (!docId) return;
+      const found = sessionRecordsCache.find(r => r.docId === docId);
+      if (!found) return;
+      applyLoadedRecord(found);
+      window.setStatus(`सत्र (${found.session}) से "${found.empName || found.empCode}" का रिकॉर्ड लोड हो गया है।`);
+    };
+
+    function applyLoadedRecord(rec) {
+      if (rec.extraFields) {
+        document.getElementById("mDdoPan").value = rec.extraFields.ddoPan || "";
+        document.getElementById("mIfsc").value = rec.extraFields.ifsc || "";
+        document.getElementById("mPan").value = rec.extraFields.empPan || "";
+        document.getElementById("mMobile").value = rec.extraFields.mobile || "";
+        document.getElementById("inpHraExempt").value = rec.extraFields.hraExempt || "";
+        document.getElementById("inpOtherIncome").value = rec.extraFields.otherIncome || "";
+        document.getElementById("inpFebTds").value = rec.extraFields.febTds || "";
+        if (rec.extraFields.ddoOfficer) {
+          document.getElementById("inpDdoOfficer").value = rec.extraFields.ddoOfficer;
+        }
+      }
+      window.renderAllDocuments(rec.payload);
+    }
+
+    window.onSessionChange = function () {
+      const selSession = document.getElementById("sessionSelect").value;
+      if (window.currentPayload && window.currentPayload.meta && selSession !== "ALL") {
+        window.currentPayload.meta.fy = selSession;
+        const parts = selSession.split("-").map(x => parseInt(x.trim(), 10));
+        if (!isNaN(parts[0]) && !isNaN(parts[1])) {
+          window.currentPayload.meta.ay = `${parts[0] + 1}-${String((parts[1] + 1) % 100).padStart(2, "0")}`;
+        }
+        window.renderAllDocuments(window.currentPayload);
+      }
+      window.loadEmployeesForSelectedSession();
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      window.loadEmployeesForSelectedSession();
+    });
   </script>
 
+  <!-- क्लाइंट-साइड Excel / Paste पार्सर, फरवरी टैक्स जांच, फॉर्म 16 व 12C जनरेटर -->
   <script>
-    function fmt(n) {
-      const v = Number(n || 0);
-      return isNaN(v) ? "0" : Math.round(v).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    window.currentPayload = {
+      heading: "OFFICE OF THE PRINCIPAL GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR M.P.",
+      office: "GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR",
+      employerLine: "Block Education Officer (B.E.O.), Rehli, Dist. Sagar (M.P.)",
+      meta: {
+        ddoCode: "3302003009",
+        ddoName: "B.E.O.REHLI",
+        treasury: "Sagar Treasury",
+        empName: "",
+        empCode: "",
+        uniqueId: "",
+        designation: "",
+        gpfPran: "",
+        bankAcc: "",
+        fy: "2025-2026",
+        ay: "2026-27"
+      },
+      rows: []
+    };
+
+    let currentScale = 100;
+    let pendingFebCandidate = null;
+
+    window.showRoundLoader = function (text) {
+      document.getElementById("roundLoaderText").textContent = text || "प्रक्रिया जारी है...";
+      document.getElementById("roundLoader").style.display = "flex";
+    };
+
+    window.hideRoundLoader = function () {
+      document.getElementById("roundLoader").style.display = "none";
+    };
+
+    window.setStatus = function (msg, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.style.color = isError ? "#b91c1c" : "#103259";
+    };
+
+    function fmtNum(n) {
+      const val = Number(n);
+      if (isNaN(val)) return "0";
+      return Math.round(val).toLocaleString("en-IN", { maximumFractionDigits: 0 });
     }
 
-    function clean(v) {
-      return String(v === null || v === undefined ? "" : v).trim();
+    function cleanText(val) {
+      return String(val === null || val === undefined ? "" : val).trim();
     }
 
-    function clearInputs() {
-      document.getElementById("ifmisFileInput").value = "";
-      document.getElementById("pasteDataArea").value = "";
-      document.getElementById("statusBar").textContent = "इनपुट साफ़ कर दिया गया है।";
+    function normalizeStr(val) {
+      return cleanText(val).toLowerCase().replace(/\r?\n/g, " ").replace(/\s+/g, " ");
     }
 
-    function printDoc(type) {
+    function toggleAddFieldsByType() {
+      const typeVal = document.getElementById("addTypeDropdown").value;
+      const payGroup = document.getElementById("payBillEssentialGroup");
+      const arrearGroup = document.getElementById("arrearExtraGroup");
+
+      if (typeVal === "Pay Bill") {
+        payGroup.classList.remove("hidden");
+        arrearGroup.classList.add("hidden");
+      } else {
+        payGroup.classList.add("hidden");
+        arrearGroup.classList.remove("hidden");
+      }
+    }
+
+    function switchTab(mode) {
+      ["tabAll", "tabPay", "tab16", "tab12c"].forEach(id => document.getElementById(id).classList.remove("active"));
       const cPay = document.getElementById("cardPayslip");
       const c16 = document.getElementById("cardForm16");
-      const c12 = document.getElementById("cardForm12c");
-      const styleTag = document.getElementById("dynamicPrintStyle");
+      const c12c = document.getElementById("cardForm12c");
 
-      cPay.style.display = "none";
-      c16.style.display = "none";
-      c12.style.display = "none";
+      if (mode === "all") {
+        document.getElementById("tabAll").classList.add("active");
+        cPay.classList.remove("hidden");
+        c16.classList.remove("hidden");
+        c12c.classList.remove("hidden");
+      } else if (mode === "pay") {
+        document.getElementById("tabPay").classList.add("active");
+        cPay.classList.remove("hidden");
+        c16.classList.add("hidden");
+        c12c.classList.add("hidden");
+      } else if (mode === "16") {
+        document.getElementById("tab16").classList.add("active");
+        cPay.classList.add("hidden");
+        c16.classList.remove("hidden");
+        c12c.classList.add("hidden");
+      } else if (mode === "12c") {
+        document.getElementById("tab12c").classList.add("active");
+        cPay.classList.add("hidden");
+        c16.classList.add("hidden");
+        c12c.classList.remove("hidden");
+      }
+    }
 
-      if (type === "payslip") {
-        styleTag.textContent = "@page { size: A4 landscape; margin: 5mm; }";
-        cPay.style.display = "block";
-      } else if (type === "form16") {
-        styleTag.textContent = "@page { size: A4 portrait; margin: 6mm; }";
-        c16.style.display = "block";
-      } else if (type === "form12c") {
-        styleTag.textContent = "@page { size: A4 portrait; margin: 6mm; }";
-        c12.style.display = "block";
+    function updateScale(val) {
+      currentScale = Number(val) || 100;
+      document.getElementById("printScaleLabel").textContent = `${currentScale}%`;
+      const factor = currentScale / 100;
+      document.querySelectorAll(".scalable-doc").forEach(el => {
+        el.style.zoom = factor;
+      });
+    }
+
+    function applyTopOfficeChange() {
+      const val = (document.getElementById("topOfficeInput").value || "").trim();
+      window.currentPayload.office = val;
+      const ddoName = (window.currentPayload.meta && window.currentPayload.meta.ddoName) ? window.currentPayload.meta.ddoName : "";
+      document.getElementById("mOffice").textContent = ddoName ? `${val} (DDO: ${ddoName})` : val;
+      syncForms();
+    }
+
+    window.syncMetaInputs = function () {
+      window.currentPayload.meta = window.currentPayload.meta || {};
+      window.currentPayload.meta.empName = document.getElementById("mEmpName").value || "";
+      window.currentPayload.meta.designation = document.getElementById("mDesig").value || "";
+      window.currentPayload.meta.uniqueId = document.getElementById("mUniqueId").value || "";
+      window.currentPayload.meta.empCode = document.getElementById("mEmpCode").value || "";
+      syncForms();
+    };
+
+    function printSingleDocument(docType) {
+      const cPay = document.getElementById("cardPayslip");
+      const c16 = document.getElementById("cardForm16");
+      const c12c = document.getElementById("cardForm12c");
+      const prevStates = [cPay.classList.contains("hidden"), c16.classList.contains("hidden"), c12c.classList.contains("hidden")];
+
+      const dynStyle = document.getElementById("dynamicPrintStyle");
+      if (docType === "payslip") {
+        dynStyle.textContent = "@page { size: A4 landscape; margin: 5mm; }";
+        cPay.classList.remove("hidden");
+        c16.classList.add("hidden");
+        c12c.classList.add("hidden");
+      } else if (docType === "form16") {
+        dynStyle.textContent = "@page { size: A4 portrait; margin: 6mm; }";
+        cPay.classList.add("hidden");
+        c16.classList.remove("hidden");
+        c12c.classList.add("hidden");
+      } else if (docType === "form12c") {
+        dynStyle.textContent = "@page { size: A4 portrait; margin: 6mm; }";
+        cPay.classList.add("hidden");
+        c16.classList.add("hidden");
+        c12c.classList.remove("hidden");
       }
 
       window.print();
 
       setTimeout(() => {
-        cPay.style.display = "block";
-        c16.style.display = "block";
-        c12.style.display = "block";
+        cPay.classList.toggle("hidden", prevStates[0]);
+        c16.classList.toggle("hidden", prevStates[1]);
+        c12c.classList.toggle("hidden", prevStates[2]);
       }, 300);
     }
 
-    function handleIfmisFileUpload(evt) {
-      const file = evt.target.files && evt.target.files[0];
+    /* 1. Excel फ़ाइल ब्राउज़ करके पढ़ना */
+    function handleExcelBrowse(event) {
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
+
       if (typeof XLSX === "undefined") {
-        document.getElementById("statusBar").textContent = "Excel लाइब्रेरी लोड नहीं हो सकी; कृपया डेटा पेस्ट करें या इंटरनेट कनेक्शन जाँचें।";
+        window.setStatus("Excel लाइब्रेरी लोड नहीं हो सकी। कृपया डेटा पेस्ट करें या इंटरनेट कनेक्शन जाँचें।", true);
         return;
       }
 
+      window.showRoundLoader(`"${file.name}" से डेटा पढ़ा जा रहा है...`);
       const reader = new FileReader();
       reader.onload = function (e) {
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: "array" });
-          const firstSheetName = workbook.SheetNames[0];
-          const sheet = workbook.Sheets[firstSheetName];
-          const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: "" });
-          buildFromMatrix(matrix, `फ़ाइल "${file.name}" से`);
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: false, defval: "" });
+          const parsed = parseRawSheetMatrix(matrix);
+          syncSessionDropdownWithParsedFy(parsed.meta.fy);
+          window.renderAllDocuments(parsed);
+          window.hideRoundLoader();
+          window.setStatus(`Excel फ़ाइल "${file.name}" से ${parsed.rows.length} पंक्तियों के साथ Payslip, Form 16 व Form 12C तैयार हो गए हैं।`);
         } catch (err) {
-          document.getElementById("statusBar").textContent = "एक्सेल पढ़ने में त्रुटि: " + err.message;
+          window.hideRoundLoader();
+          window.setStatus("Excel पढ़ने में त्रुटि: " + err.message, true);
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    function parseDelimitedMatrix(rawText) {
+    /* 2. पेस्ट किए गए डेटा को कोट्स के अंदर नई लाइन संभालते हुए पढ़ना */
+    function parseQuotedTextToMatrix(rawText) {
       const text = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-      const delimiter = text.slice(0, 500).indexOf("\t") !== -1 ? "\t" : ",";
-      const rows = [];
+      const sample = text.split("\n").slice(0, 15).join("\n");
+      const delimiter = sample.indexOf("\t") !== -1 ? "\t" : ",";
+
+      const matrix = [];
       let row = [];
       let cell = "";
       let inQuotes = false;
@@ -695,61 +1442,85 @@
       for (let i = 0; i < text.length; i++) {
         const ch = text[i];
         const next = text[i + 1];
+
         if (inQuotes) {
-          if (ch === '"' && next === '"') { cell += '"'; i++; }
-          else if (ch === '"') { inQuotes = false; }
-          else { cell += ch; }
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
         } else {
-          if (ch === '"') { inQuotes = true; }
-          else if (ch === delimiter) { row.push(cell); cell = ""; }
-          else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
-          else { cell += ch; }
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(cell);
+            cell = "";
+          } else if (ch === "\n") {
+            row.push(cell);
+            matrix.push(row);
+            row = [];
+            cell = "";
+          } else {
+            cell += ch;
+          }
         }
       }
-      if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
-      return rows;
+
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        matrix.push(row);
+      }
+      return matrix;
     }
 
-    function handlePastedInput() {
-      const txt = document.getElementById("pasteDataArea").value;
-      if (!txt.trim()) return;
+    function applyPastedData() {
+      const txt = document.getElementById("pasteInput").value;
+      if (!txt.trim()) {
+        window.setStatus("कृपया पहले IFMIS शीट का डेटा पेस्ट करें।", true);
+        return;
+      }
+
       try {
-        const matrix = parseDelimitedMatrix(txt);
-        buildFromMatrix(matrix, "पेस्ट किए गए डेटा से");
+        const matrix = parseQuotedTextToMatrix(txt);
+        const parsed = parseRawSheetMatrix(matrix);
+        syncSessionDropdownWithParsedFy(parsed.meta.fy);
+        window.renderAllDocuments(parsed);
+        const empLabel = parsed.meta.empName || "कर्मचारी";
+        window.setStatus(`पेस्ट डेटा से "${empLabel}" की Payslip, Form 16 व Form 12C तत्काल तैयार हो गई है।`);
       } catch (err) {
-        document.getElementById("statusBar").textContent = "डेटा पार्स त्रुटि: " + err.message;
+        window.setStatus("पेस्ट त्रुटि: " + err.message, true);
       }
     }
 
-    function cellLinesNums(val) {
-      const s = clean(val);
-      if (!s) return [];
-      return s.split(/\r?\n/).map(p => p.replace(/,/g, "").trim()).filter(Boolean).map(x => {
-        const n = parseFloat(x);
-        return isNaN(n) ? 0 : n;
-      });
+    function syncSessionDropdownWithParsedFy(fy) {
+      if (!fy) return;
+      const sel = document.getElementById("sessionSelect");
+      const exists = Array.from(sel.options).some(o => o.value === fy);
+      if (!exists) {
+        const opt = document.createElement("option");
+        opt.value = fy;
+        opt.textContent = fy;
+        sel.insertBefore(opt, sel.firstChild);
+      }
+      sel.value = fy;
+      if (typeof window.loadEmployeesForSelectedSession === "function") {
+        window.loadEmployeesForSelectedSession();
+      }
     }
 
-    function lineAt(row, colIdx, idx) {
-      if (colIdx < 0 || colIdx >= row.length) return 0;
-      const arr = cellLinesNums(row[colIdx]);
-      return idx < arr.length ? arr[idx] : 0;
-    }
-
-    function sumLines(row, colIdx, skip = []) {
-      if (colIdx < 0 || colIdx >= row.length) return 0;
-      return cellLinesNums(row[colIdx]).reduce((a, b, i) => skip.includes(i) ? a : a + b, 0);
-    }
-
-    function extractMeta(text) {
-      const grab = (re) => {
-        const m = text.match(re);
+    function extractMetaInfo(text) {
+      const grab = (pattern) => {
+        const m = text.match(pattern);
         return m ? m[1].trim() : "";
       };
-      const fy = grab(/Report For Financial Year\s*:\s*([^\n\r]+)/i) || "2025-2026";
-      const parts = fy.split("-").map(x => parseInt(x.trim(), 10));
-      const ay = (!isNaN(parts[0]) && !isNaN(parts[1]))
-        ? `${parts[0] + 1}-${String((parts[1] + 1) % 100).padStart(2, "0")}`
+
+      const fy = grab(/Report For Financial Year\s*:\s*([^\n\r]+)/i) || document.getElementById("sessionSelect").value || "2025-2026";
+      const fyParts = fy.split("-").map(s => parseInt(s.trim(), 10));
+      const ay = (!isNaN(fyParts[0]) && !isNaN(fyParts[1]))
+        ? `${fyParts[0] + 1}-${String((fyParts[1] + 1) % 100).padStart(2, "0")}`
         : "2026-27";
 
       return {
@@ -758,270 +1529,818 @@
         treasury: grab(/Treasury Location\s*:\s*([^\n\r]+)/i) || "Sagar Treasury",
         empName: grab(/Employee Name\s*:\s*([^\n\r]+)/i),
         empCode: grab(/Employee Code\s*:\s*([^\n\r]+)/i),
+        uniqueId: "",
         designation: grab(/Designation\s*:\s*([^\n\r]+)/i),
         gpfPran: grab(/GPF\/DPF\/PRAN A\/c No\.\s*:\s*([^\n\r]+)/i),
         bankAcc: grab(/Bank A\/c No\.\s*:\s*([^\n\r]+)/i),
-        fy,
-        ay
+        fy: fy,
+        ay: ay
       };
     }
 
-    function buildFromMatrix(data, sourceLabel) {
-      const metaText = data.slice(0, 8).map(r => r.join("\n")).join("\n");
-      const meta = extractMeta(metaText);
+    function findHeaderRowAndMergedHeaders(data) {
+      let ymRow = -1;
+      let detailRow = -1;
 
-      let ymRow = -1, detailRow = -1;
       for (let r = 0; r < data.length; r++) {
-        const l = data[r].join(" ").toLowerCase();
-        if (ymRow === -1 && l.includes("year-month")) ymRow = r;
-        if (detailRow === -1 && (l.includes("basic pay") || l.includes("gross salary"))) detailRow = r;
+        const line = normalizeStr(data[r].join(" "));
+        if (ymRow === -1 && line.includes("year-month")) ymRow = r;
+        if (detailRow === -1 && (line.includes("basic pay") || line.includes("gross salary"))) detailRow = r;
       }
 
       if (ymRow === -1 && detailRow === -1) {
-        throw new Error('IFMIS शीट में "Year-Month" या "Basic Pay" हेडर नहीं मिला।');
+        return { headerRowIdx: -1, dataStartRowIdx: -1, row6: [], row7: [], combined: [] };
       }
 
-      const startR = ymRow !== -1 ? ymRow : detailRow;
-      const endR = Math.max(ymRow, detailRow);
+      const startIdx = ymRow !== -1 ? ymRow : detailRow;
+      const endIdx = Math.max(ymRow, detailRow);
       const maxCols = Math.max(...data.map(r => r.length));
-      const headers = [];
+
+      const row6 = data[startIdx] || [];
+      const row7 = data[endIdx] || [];
+      const combined = [];
+
       for (let c = 0; c < maxCols; c++) {
-        const h1 = clean((data[startR] || [])[c]);
-        const h2 = clean((data[endR] || [])[c]);
-        headers.push([h1, h2].filter(Boolean).join(" / ").toLowerCase().replace(/\s+/g, " "));
+        const p1 = cleanText(row6[c]);
+        const p2 = cleanText(row7[c]);
+        combined.push([p1, p2].filter(Boolean).join(" / "));
       }
 
-      const findCol = (kws) => headers.findIndex(h => kws.some(k => h.includes(k)));
-      const cYm = findCol(["year-month"]);
-      const cBill = findCol(["paybill type", "voucher n0", "voucher no"]);
-      const cBasicDaGp = findCol(["basic pay"]);
-      const cTribalHra = findCol(["tribal area", "constit. all", "hra"]);
-      const cSpecCca = findCol(["city compensatory allowance", "medical allowance"]);
-      const cConv = findCol(["conv. all"]);
-      const cFixedTa = findCol(["fixed t.a", "sumptuary"]);
-      const cMedReimb = findCol(["medical reimbursement"]);
-      const cPp = findCol(["pp on pay"]);
-      const cIr = findCol(["i.r (judicial)"]);
-      const cGross = findCol(["gross salary"]);
-      const cGpf = findCol(["gpf/", "ais gpf"]);
-      const cNpsEmp = findCol(["nps employee contri"]);
-      const cGisAll = findCol(["gis (all india)", "gis  (all india)"]);
-      const cGis = headers.findIndex(h => h === "gis" || h.endsWith("/ gis"));
-      const cItPtFbf = findCol(["income tax/", "profess.tax", "fbf"]);
-      const cTotDed = findCol(["total deduction"]);
-      const cNet = findCol(["net salary"]);
-
-      const parsedRows = [];
-      for (let r = endR + 1; r < data.length; r++) {
-        const row = data[r];
-        const ym = cYm >= 0 ? clean(row[cYm]) : "";
-        const bCol = cBill >= 0 ? clean(row[cBill]) : "";
-        if (/grand\s*total/i.test(bCol) || /grand\s*total/i.test(ym) || /grand\s*total/i.test(row.slice(0, 3).join(" "))) break;
-        if (!ym && !bCol) continue;
-
-        const billType = bCol.split(/\r?\n/).map(s => s.trim()).filter(Boolean)[0] || "";
-        const basicPay = lineAt(row, cBasicDaGp, 0);
-        const da = lineAt(row, cBasicDaGp, 1);
-        const gradePay = lineAt(row, cBasicDaGp, 2);
-        const hra = lineAt(row, cTribalHra, 2);
-        const cca = lineAt(row, cSpecCca, 3);
-        const ca = lineAt(row, cConv, 1);
-        const ir = sumLines(row, cIr);
-        const otherPay = sumLines(row, cTribalHra, [2]) + sumLines(row, cSpecCca, [3]) + sumLines(row, cConv, [1]) + sumLines(row, cFixedTa) + sumLines(row, cMedReimb) + sumLines(row, cPp);
-
-        const gpf = sumLines(row, cGpf);
-        const npsDed = sumLines(row, cNpsEmp);
-        const gis = sumLines(row, cGis >= 0 ? cGis : -1) + sumLines(row, cGisAll);
-        const incTax = lineAt(row, cItPtFbf, 0);
-        const profTax = lineAt(row, cItPtFbf, 1);
-        const otherDed = lineAt(row, cItPtFbf, 2);
-
-        const gross = sumLines(row, cGross) || (basicPay + gradePay + da + ca + cca + hra + ir + otherPay);
-        const totDed = sumLines(row, cTotDed) || (gpf + npsDed + gis + profTax + incTax + otherDed);
-        const net = sumLines(row, cNet) || (gross - totDed);
-        const daPct = (basicPay > 0 && da > 0) ? `${Math.round((da / basicPay) * 100)}%` : "";
-
-        parsedRows.push({
-          monthLabel: `${ym} ${billType}`.trim(),
-          daPct, basicPay, gradePay, da, ca, cca, hra, ir, otherPay,
-          gross, gpf, npsDed, gis, profTax, incTax, otherDed, totDed, net
-        });
-      }
-
-      const payload = { meta, rows: parsedRows };
-      window.latestPayslipPayload = payload;
-      renderPayslipAndTds(payload);
-      document.getElementById("statusBar").textContent = `${sourceLabel} ${parsedRows.length} बिल पंक्तियों के साथ Payslip, Form 16 और Form 12C तैयार हो गए हैं।`;
+      return {
+        headerRowIdx: startIdx,
+        dataStartRowIdx: endIdx + 1,
+        row6: row6,
+        row7: row7,
+        combined: combined
+      };
     }
 
-    function calcTax(roundedIncome) {
-      const inc = Math.max(0, Math.round(roundedIncome));
-      const s1 = Math.max(0, Math.min(inc, 800000) - 400000);
-      const t1 = Math.round(s1 * 0.05);
-      const s2 = Math.max(0, Math.min(inc, 1200000) - 800000);
-      const t2 = Math.round(s2 * 0.10);
-      const s3 = Math.max(0, Math.min(inc, 1600000) - 1200000);
-      const t3 = Math.round(s3 * 0.15);
-      const s4 = Math.max(0, Math.min(inc, 2000000) - 1600000);
-      const t4 = Math.round(s4 * 0.20);
-      const s5 = Math.max(0, inc - 2000000);
-      const t5 = Math.round(s5 * 0.25);
-
-      const slabTotal = t1 + t2 + t3 + t4 + t5;
-      let rebate = 0;
-      if (slabTotal === 0) rebate = 0;
-      else if (inc <= 1200000) rebate = Math.min(slabTotal, 60000);
-      else if (inc <= 1270588) rebate = Math.max(0, slabTotal + 1200000 - inc);
-
-      const afterRebate = Math.max(0, slabTotal - rebate);
-      const cess = Math.round(afterRebate * 0.04);
-      const payable = afterRebate + cess;
-      return { s1, t1, s2, t2, slabTotal, rebate, cess, payable };
-    }
-
-    function renderPayslipAndTds(payload) {
-      const m = payload.meta;
-      const rows = payload.rows;
-
-      document.getElementById("psSubHeading").textContent = `Annual Pay Details For Financial Year ${m.fy}`;
-      document.getElementById("psFy").textContent = m.fy;
-      document.getElementById("psAy").textContent = m.ay;
-      document.getElementById("psEmpName").textContent = m.empName || "-";
-      document.getElementById("psOffice").textContent = m.ddoName || "-";
-      document.getElementById("psDdoCode").textContent = m.ddoCode || "-";
-      document.getElementById("psDesig").textContent = m.designation || "-";
-      document.getElementById("psEmpCode").textContent = m.empCode || "-";
-      document.getElementById("psBank").textContent = m.bankAcc || "-";
-      document.getElementById("psGpfPran").textContent = m.gpfPran || "-";
-      document.getElementById("psTreasury").textContent = m.treasury || "-";
-
-      const sumCol = (k) => rows.reduce((a, r) => a + Number(r[k] || 0), 0);
-      const tot = {
-        basicPay: sumCol("basicPay"), gradePay: sumCol("gradePay"), da: sumCol("da"),
-        ca: sumCol("ca"), cca: sumCol("cca"), hra: sumCol("hra"), ir: sumCol("ir"),
-        otherPay: sumCol("otherPay"), gross: sumCol("gross"), gpf: sumCol("gpf"),
-        npsDed: sumCol("npsDed"), gis: sumCol("gis"), profTax: sumCol("profTax"),
-        incTax: sumCol("incTax"), otherDed: sumCol("otherDed"), totDed: sumCol("totDed"),
-        net: sumCol("net")
+    function buildColumnMap(row6, row7, combined) {
+      const findByAny = (keywords) => {
+        for (let c = 0; c < combined.length; c++) {
+          const h = normalizeStr(combined[c]);
+          if (keywords.some(k => h.includes(k))) return c;
+        }
+        return -1;
       };
 
-      const tbody = document.getElementById("psBody");
+      let trsSectionStart = -1;
+      for (let c = 0; c < row6.length; c++) {
+        if (normalizeStr(row6[c]).includes("trs. deduction")) {
+          trsSectionStart = c;
+          break;
+        }
+      }
+
+      let trsOtherRecCol = -1;
+      for (let c = 0; c < combined.length; c++) {
+        const h = normalizeStr(combined[c]);
+        if (h === "other recoveries" || (trsSectionStart >= 0 && c >= trsSectionStart && h.includes("other recoveries") && !h.includes("vehicle"))) {
+          trsOtherRecCol = c;
+          break;
+        }
+      }
+
+      return {
+        yearMonth: findByAny(["year-month"]),
+        billInfo: findByAny(["paybill type", "voucher n0", "voucher no"]),
+        basicDaGp: findByAny(["basic pay"]),
+        tribalHra: findByAny(["tribal area", "constit. all", "hra"]),
+        specialCityMed: findByAny(["city compensatory allowance", "medical allowance"]),
+        convAll: findByAny(["conv. all"]),
+        fixedTa: findByAny(["fixed t.a", "sumptuary"]),
+        medReimb: findByAny(["medical reimbursement"]),
+        ppOnPay: findByAny(["pp on pay"]),
+        irJud: findByAny(["i.r (judicial)"]),
+        homeOrderly: findByAny(["home orderly"]),
+        medJud: findByAny(["medical allowances (judicial)"]),
+        spAdmin: findByAny(["special pay for administrative"]),
+        concCharge: findByAny(["concurrent charges"]),
+        grossSalary: findByAny(["gross salary"]),
+
+        agOtherRec: findByAny(["other recoveries/"]),
+        agHba: findByAny(["h.b.a. adv"]),
+        gpfDpf: findByAny(["gpf/", "ais gpf"]),
+        vehAdv: findByAny(["vehicle advance recovery"]),
+        gpfAdv: findByAny(["gpf adv.recov"]),
+        festAdv: findByAny(["fest.adv.recov"]),
+        payAdv: findByAny(["pay adv.recov"]),
+        festInt: findByAny(["festival advance intrest", "festival advance interest"]),
+        dpfAdv: findByAny(["dpf advance recovery"]),
+
+        hrr: findByAny(["hrr"]),
+        trsOtherRec: trsOtherRecCol,
+        courtDed: findByAny(["court deduction"]),
+        reliefFund: findByAny(["relief fund"]),
+        itPtFbf: findByAny(["income tax/", "profess.tax", "fbf"]),
+        gisAllIndia: findByAny(["gis  (all india)", "gis (all india)"]),
+        gis: (() => {
+          for (let c = 0; c < combined.length; c++) {
+            const h = normalizeStr(combined[c]);
+            if (h === "gis" || h.endsWith("/ gis")) return c;
+          }
+          return findByAny(["gis"]);
+        })(),
+        npsEmp: findByAny(["nps employee contri"]),
+        totalDed: findByAny(["total deduction"]),
+        netSalary: findByAny(["net salary"])
+      };
+    }
+
+    function extractNumbersFromCell(cellVal) {
+      const txt = cleanText(cellVal);
+      if (!txt) return [];
+      const lines = txt.split(/\r?\n/).map(s => s.replace(/,/g, "").trim()).filter(s => s !== "");
+      return lines.map(part => {
+        const n = parseFloat(part);
+        return isNaN(n) ? 0 : n;
+      });
+    }
+
+    function getLineNum(row, colIdx, idx) {
+      if (colIdx < 0 || colIdx >= row.length) return 0;
+      const nums = extractNumbersFromCell(row[colIdx]);
+      return idx < nums.length ? nums[idx] : 0;
+    }
+
+    function sumCellNums(row, colIdx, skipIndices = []) {
+      if (colIdx < 0 || colIdx >= row.length) return 0;
+      const nums = extractNumbersFromCell(row[colIdx]);
+      return nums.reduce((acc, val, i) => skipIndices.includes(i) ? acc : acc + val, 0);
+    }
+
+    function parseBillRow(row, colMap) {
+      const ym = colMap.yearMonth >= 0 ? cleanText(row[colMap.yearMonth]) : "";
+      const billLines = colMap.billInfo >= 0
+        ? cleanText(row[colMap.billInfo]).split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+        : [];
+      const billType = billLines[0] || "";
+      const monthLabel = `${ym} ${billType}`.trim();
+
+      const basicPay = getLineNum(row, colMap.basicDaGp, 0);
+      const da = getLineNum(row, colMap.basicDaGp, 1);
+      const gradePay = getLineNum(row, colMap.basicDaGp, 2);
+
+      const hra = getLineNum(row, colMap.tribalHra, 2);
+      const tribalOther = sumCellNums(row, colMap.tribalHra, [2]);
+
+      const cca = getLineNum(row, colMap.specialCityMed, 3);
+      const specialOther = sumCellNums(row, colMap.specialCityMed, [3]);
+
+      const ca = getLineNum(row, colMap.convAll, 1);
+      const convOther = sumCellNums(row, colMap.convAll, [1]);
+
+      const interimRelief = sumCellNums(row, colMap.irJud);
+
+      const otherPayment =
+        tribalOther +
+        specialOther +
+        convOther +
+        sumCellNums(row, colMap.fixedTa) +
+        sumCellNums(row, colMap.medReimb) +
+        sumCellNums(row, colMap.ppOnPay) +
+        sumCellNums(row, colMap.homeOrderly) +
+        sumCellNums(row, colMap.medJud) +
+        sumCellNums(row, colMap.spAdmin) +
+        sumCellNums(row, colMap.concCharge);
+
+      let daPercent = "";
+      if (basicPay > 0 && da > 0) {
+        daPercent = `${Math.round((da / basicPay) * 100)}%`;
+      }
+
+      const gpf = sumCellNums(row, colMap.gpfDpf);
+      const npsDed = sumCellNums(row, colMap.npsEmp);
+      const gis = sumCellNums(row, colMap.gis) + sumCellNums(row, colMap.gisAllIndia);
+
+      const incTax = getLineNum(row, colMap.itPtFbf, 0);
+      const profTax = getLineNum(row, colMap.itPtFbf, 1);
+      const otherDed = getLineNum(row, colMap.itPtFbf, 2);
+
+      const recovery = sumCellNums(row, colMap.agOtherRec) + sumCellNums(row, colMap.trsOtherRec);
+      const recoveries = sumCellNums(row, colMap.hrr) + sumCellNums(row, colMap.courtDed) + sumCellNums(row, colMap.reliefFund);
+      const advance =
+        sumCellNums(row, colMap.agHba) +
+        sumCellNums(row, colMap.vehAdv) +
+        sumCellNums(row, colMap.gpfAdv) +
+        sumCellNums(row, colMap.festAdv) +
+        sumCellNums(row, colMap.payAdv) +
+        sumCellNums(row, colMap.festInt) +
+        sumCellNums(row, colMap.dpfAdv);
+
+      const calcGross = basicPay + gradePay + da + ca + cca + hra + interimRelief + otherPayment;
+      const sheetGross = sumCellNums(row, colMap.grossSalary);
+      const grossSalary = sheetGross > 0 ? sheetGross : calcGross;
+
+      const calcTotalDed = gpf + npsDed + gis + recovery + recoveries + advance + profTax + incTax + otherDed;
+      const sheetTotalDed = sumCellNums(row, colMap.totalDed);
+      const totalDed = sheetTotalDed > 0 ? sheetTotalDed : calcTotalDed;
+
+      const sheetNet = sumCellNums(row, colMap.netSalary);
+      const netSalary = sheetNet > 0 ? sheetNet : (grossSalary - totalDed);
+
+      return {
+        monthLabel,
+        daPercent,
+        basicPay,
+        gradePay,
+        da,
+        ca,
+        cca,
+        hra,
+        interimRelief,
+        otherPayment,
+        grossSalary,
+        gpf,
+        npsDed,
+        gis,
+        recovery,
+        recoveries,
+        advance,
+        profTax,
+        incTax,
+        otherDed,
+        totalDed,
+        netSalary
+      };
+    }
+
+    function parseRawSheetMatrix(data) {
+      const metaText = data.slice(0, Math.min(8, data.length)).map(r => r.join("\n")).join("\n");
+      const meta = extractMetaInfo(metaText);
+
+      const headerInfo = findHeaderRowAndMergedHeaders(data);
+      if (headerInfo.headerRowIdx === -1) {
+        throw new Error('डेटा में "Year-Month" या "Basic Pay" / "Gross Salary" हेडर नहीं मिला।');
+      }
+
+      const colMap = buildColumnMap(headerInfo.row6, headerInfo.row7, headerInfo.combined);
+      const billRows = [];
+
+      for (let r = headerInfo.dataStartRowIdx; r < data.length; r++) {
+        const row = data[r];
+        const ym = colMap.yearMonth >= 0 ? cleanText(row[colMap.yearMonth]) : "";
+        const billInfo = colMap.billInfo >= 0 ? cleanText(row[colMap.billInfo]) : "";
+
+        if (/grand\s*total/i.test(billInfo) || /grand\s*total/i.test(ym) || /grand\s*total/i.test(row.slice(0, 3).join(" "))) {
+          break;
+        }
+
+        const hasAnyValue = row.some(cell => cleanText(cell) !== "");
+        if (!hasAnyValue) continue;
+
+        billRows.push(parseBillRow(row, colMap));
+      }
+
+      return {
+        heading: "OFFICE OF THE PRINCIPAL GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR M.P.",
+        office: document.getElementById("topOfficeInput").value || "GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR",
+        employerLine: "Block Education Officer (B.E.O.), Rehli, Dist. Sagar (M.P.)",
+        meta: meta,
+        rows: billRows
+      };
+    }
+
+    function checkFebruarySalaryStatus(rows) {
+      const hasFeb = (rows || []).some(r => {
+        const m = String(r.monthLabel || "").toLowerCase();
+        return m.includes("2026-2") || m.includes("feb") || m.includes("फरवरी");
+      });
+      const alertEl = document.getElementById("febMissingAlert");
+      if (!hasFeb && (rows || []).length > 0) {
+        alertEl.classList.remove("hidden");
+      } else {
+        alertEl.classList.add("hidden");
+      }
+    }
+
+    function openFebruaryTaxCheck() {
+      if (!window.currentPayload || !Array.isArray(window.currentPayload.rows) || window.currentPayload.rows.length === 0) {
+        window.setStatus("पहले पे-स्लिप डेटा लोड करें।", true);
+        return;
+      }
+
+      const janRow = [...window.currentPayload.rows].reverse().find(r => {
+        const m = String(r.monthLabel || "").toLowerCase();
+        return m.includes("2026-1") && m.includes("pay");
+      }) || window.currentPayload.rows[window.currentPayload.rows.length - 1];
+
+      const febSalaryGross = Math.round(
+        Number(janRow.basicPay || 0) +
+        Number(janRow.gradePay || 0) +
+        Number(janRow.da || 0) +
+        Number(janRow.ca || 0) +
+        Number(janRow.cca || 0) +
+        Number(janRow.hra || 0) +
+        Number(janRow.interimRelief || 0)
+      );
+
+      let currentGross = 0;
+      let currentTdsAprToJan = 0;
+      window.currentPayload.rows.forEach(r => {
+        currentGross += Number(r.grossSalary || 0);
+        currentTdsAprToJan += Number(r.incTax || 0);
+      });
+
+      const hraExempt = Math.max(0, Number(document.getElementById("inpHraExempt").value || 0));
+      const otherIncome = Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0));
+
+      const grossWithFebSalary = Math.round(currentGross + febSalaryGross);
+      const balanceAfterHra = Math.max(0, grossWithFebSalary - hraExempt);
+      const stdDed = balanceAfterHra > 0 ? 75000 : 0;
+      const taxableRaw = Math.max(0, balanceAfterHra - stdDed + otherIncome);
+      const taxableRounded = Math.round(taxableRaw / 10) * 10;
+
+      const taxInfo = computeExactExcelTax(taxableRounded);
+      const remainingTaxForFeb = Math.max(0, taxInfo.totalTaxPayable - Math.round(currentTdsAprToJan));
+
+      pendingFebCandidate = {
+        janRow: janRow,
+        febSalaryGross: febSalaryGross,
+        remainingTaxForFeb: remainingTaxForFeb
+      };
+
+      document.getElementById("febTaxSummaryBox").innerHTML = `
+        <div><b>वर्तमान Gross (Apr–Jan):</b> Rs. ${fmtNum(currentGross)}</div>
+        <div><b>फरवरी वेतन (Salary Only):</b> Rs. ${fmtNum(febSalaryGross)}</div>
+        <div><b>फरवरी वेतन जोड़ने के बाद Gross:</b> Rs. ${fmtNum(grossWithFebSalary)}</div>
+        <div><b>कर योग्य आय (Rounded):</b> Rs. ${fmtNum(taxableRounded)}</div>
+        <div><b>कुल बनने वाला टैक्स (Total Tax):</b> Rs. ${fmtNum(taxInfo.totalTaxPayable)}</div>
+        <div><b>पहले कटा टैक्स (Apr–Jan TDS):</b> Rs. ${fmtNum(currentTdsAprToJan)}</div>
+        <div style="grid-column: span 2; background:#fef3c7; padding:6px 8px; border-radius:4px; color:#78350f;">
+          <b>माह फरवरी के लिए शेष देय टैक्स (Remaining Tax): Rs. ${fmtNum(remainingTaxForFeb)}</b>
+        </div>
+      `;
+
+      document.getElementById("febManualTaxInput").value = remainingTaxForFeb;
+      document.getElementById("febTaxCheckModal").style.display = "flex";
+    }
+
+    function closeFebTaxModal() {
+      pendingFebCandidate = null;
+      document.getElementById("febTaxCheckModal").style.display = "none";
+    }
+
+    function confirmAddFebruaryWithTax(useManualInput) {
+      if (!pendingFebCandidate || !window.currentPayload) return;
+
+      const jan = pendingFebCandidate.janRow;
+      const febTax = useManualInput
+        ? Math.max(0, Math.round(Number(document.getElementById("febManualTaxInput").value || 0)))
+        : Math.max(0, Math.round(pendingFebCandidate.remainingTaxForFeb));
+
+      const febGross = Math.round(
+        Number(jan.basicPay || 0) +
+        Number(jan.gradePay || 0) +
+        Number(jan.da || 0) +
+        Number(jan.ca || 0) +
+        Number(jan.cca || 0) +
+        Number(jan.hra || 0) +
+        Number(jan.interimRelief || 0)
+      );
+
+      const baseDeductionsWithoutIncTax =
+        Number(jan.gpf || 0) +
+        Number(jan.npsDed || 0) +
+        Number(jan.gis || 0) +
+        Number(jan.recovery || 0) +
+        Number(jan.recoveries || 0) +
+        Number(jan.advance || 0) +
+        Number(jan.profTax || 0) +
+        Number(jan.otherDed || 0);
+
+      const febTotalDed = Math.round(baseDeductionsWithoutIncTax + febTax);
+      const febNet = Math.round(febGross - febTotalDed);
+
+      const febRow = {
+        monthLabel: "2026-2 Pay Bill",
+        daPercent: jan.daPercent || "",
+        basicPay: Number(jan.basicPay || 0),
+        gradePay: Number(jan.gradePay || 0),
+        da: Number(jan.da || 0),
+        ca: Number(jan.ca || 0),
+        cca: Number(jan.cca || 0),
+        hra: Number(jan.hra || 0),
+        interimRelief: Number(jan.interimRelief || 0),
+        otherPayment: 0,
+        grossSalary: febGross,
+        gpf: Number(jan.gpf || 0),
+        npsDed: Number(jan.npsDed || 0),
+        gis: Number(jan.gis || 0),
+        recovery: Number(jan.recovery || 0),
+        recoveries: Number(jan.recoveries || 0),
+        advance: Number(jan.advance || 0),
+        profTax: Number(jan.profTax || 0),
+        incTax: febTax,
+        otherDed: Number(jan.otherDed || 0),
+        totalDed: febTotalDed,
+        netSalary: febNet
+      };
+
+      document.getElementById("inpFebTds").value = febTax;
+      window.currentPayload.rows.push(febRow);
+      closeFebTaxModal();
+      window.renderAllDocuments(window.currentPayload);
+      window.setStatus(`माह फरवरी (2026-2) का वेतन (Income Tax: Rs. ${fmtNum(febTax)}) जुड़ गया है। Firebase में सहेजने के लिए Update Firebase दबाएँ।`);
+    }
+
+    function addCustomRow() {
+      const typeLabel = document.getElementById("addTypeDropdown").value;
+      const monthVal = (document.getElementById("addMonth").value || "2026-2").trim();
+      const basic = Number(document.getElementById("addBasic").value || 0);
+      const da = Number(document.getElementById("addDa").value || 0);
+
+      let hra = 0, cca = 0, ca = 0, gis = 0, nps = 0, pt = 0, it = 0, other = 0;
+
+      if (typeLabel === "Pay Bill") {
+        hra = Number(document.getElementById("addHra").value || 0);
+        cca = Number(document.getElementById("addCca").value || 0);
+        ca = Number(document.getElementById("addCa").value || 0);
+        gis = Number(document.getElementById("addGis").value || 0);
+        nps = Number(document.getElementById("addNps").value || 0);
+        pt = Number(document.getElementById("addPt").value || 0);
+        it = Number(document.getElementById("addIt").value || 0);
+      } else {
+        other = Number(document.getElementById("addOther").value || 0);
+      }
+
+      if (basic === 0 && da === 0 && hra === 0 && cca === 0 && ca === 0 && other === 0) {
+        window.setStatus("कृपया जोड़ने के लिए राशि दर्ज करें।", true);
+        return;
+      }
+
+      const gross = basic + da + hra + cca + ca + other;
+      const totalDed = gis + nps + pt + it;
+      const net = gross - totalDed;
+      const daPct = basic > 0 && da > 0 ? `${Math.round((da / basic) * 100)}%` : "";
+
+      window.currentPayload.rows.push({
+        monthLabel: `${monthVal} ${typeLabel}`,
+        daPercent: daPct,
+        basicPay: basic,
+        gradePay: 0,
+        da: da,
+        ca: ca,
+        cca: cca,
+        hra: hra,
+        interimRelief: 0,
+        otherPayment: other,
+        grossSalary: gross,
+        gpf: 0,
+        npsDed: nps,
+        gis: gis,
+        recovery: 0,
+        recoveries: 0,
+        advance: 0,
+        profTax: pt,
+        incTax: it,
+        otherDed: 0,
+        totalDed: totalDed,
+        netSalary: net
+      });
+
+      window.renderAllDocuments(window.currentPayload);
+      ["addBasic", "addDa", "addHra", "addCca", "addCa", "addGis", "addNps", "addPt", "addIt", "addOther"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      window.setStatus(`"${typeLabel}" जोड़ा गया — संशोधन सहेजने के लिए Update Firebase दबाएँ।`);
+    }
+
+    function computeExactExcelTax(roundedTaxableIncome) {
+      const inc = Math.max(0, Math.round(roundedTaxableIncome));
+
+      const slab1Amt = Math.max(0, Math.min(inc, 800000) - 400000);
+      const slab1Tax = Math.round(slab1Amt * 0.05);
+
+      const slab2Amt = Math.max(0, Math.min(inc, 1200000) - 800000);
+      const slab2Tax = Math.round(slab2Amt * 0.10);
+
+      const slab3Amt = Math.max(0, Math.min(inc, 1600000) - 1200000);
+      const slab3Tax = Math.round(slab3Amt * 0.15);
+
+      const slab4Amt = Math.max(0, Math.min(inc, 2000000) - 1600000);
+      const slab4Tax = Math.round(slab4Amt * 0.20);
+
+      const slab5Amt = Math.max(0, Math.min(inc, 2400000) - 2000000);
+      const slab5Tax = Math.round(slab5Amt * 0.25);
+
+      const slab6Amt = Math.max(0, inc - 2400000);
+      const slab6Tax = Math.round(slab6Amt * 0.30);
+
+      const totalSlabTax = slab1Tax + slab2Tax + slab3Tax + slab4Tax + slab5Tax + slab6Tax;
+
+      let rebate87A = 0;
+      if (totalSlabTax === 0) {
+        rebate87A = 0;
+      } else if (inc <= 1200000) {
+        rebate87A = Math.min(totalSlabTax, 60000);
+      } else if (inc <= 1270588) {
+        rebate87A = Math.max(0, totalSlabTax + 1200000 - inc);
+      } else {
+        rebate87A = 0;
+      }
+
+      const taxAfterRebate = Math.max(0, totalSlabTax - rebate87A);
+      const eduCess = Math.round(taxAfterRebate * 0.04);
+      const totalTaxPayable = taxAfterRebate + eduCess;
+
+      return {
+        slab1Amt, slab1Tax,
+        slab2Amt, slab2Tax,
+        slab3Amt, slab3Tax,
+        slab4Amt, slab4Tax,
+        slab5Amt, slab5Tax,
+        slab6Amt, slab6Tax,
+        totalSlabTax,
+        rebate87A,
+        taxAfterRebate,
+        eduCess,
+        totalTaxPayable
+      };
+    }
+
+    window.renderAllDocuments = function (data) {
+      window.currentPayload = data;
+      const m = data.meta || {};
+      const rows = Array.isArray(data.rows) ? data.rows : [];
+      const officeVal = data.office || document.getElementById("topOfficeInput").value || "";
+      document.getElementById("topOfficeInput").value = officeVal;
+
+      document.getElementById("lblHeading").textContent = data.heading || "";
+      document.getElementById("lblSubHeading").textContent = `Annual Pay Details For Financial Year ${m.fy || ""}`;
+      document.getElementById("lblFy").textContent = m.fy || "";
+      document.getElementById("lblAy").textContent = m.ay || "";
+
+      document.getElementById("mEmpName").value = m.empName || "";
+      document.getElementById("mOffice").textContent = m.ddoName ? `${officeVal} (DDO: ${m.ddoName})` : officeVal;
+      document.getElementById("mDdoCode").textContent = m.ddoCode || "";
+      document.getElementById("mDesig").value = m.designation || "";
+      document.getElementById("mDdoName").textContent = m.ddoName || "";
+      document.getElementById("mUniqueId").value = m.uniqueId || "";
+      document.getElementById("mBank").textContent = m.bankAcc || "";
+      document.getElementById("mPlace").textContent = m.treasury || "";
+      document.getElementById("mEmpCode").value = m.empCode || "";
+      document.getElementById("mContrib").textContent = m.gpfPran ? `GPF / PRAN (${m.gpfPran})` : "NPS";
+
+      checkFebruarySalaryStatus(rows);
+
+      const keys = [
+        "basicPay", "gradePay", "da", "ca", "cca", "hra", "interimRelief", "otherPayment",
+        "grossSalary",
+        "gpf", "npsDed", "gis", "recovery", "recoveries", "advance", "profTax", "incTax", "otherDed",
+        "totalDed", "netSalary"
+      ];
+      const totals = {};
+      keys.forEach(k => totals[k] = 0);
+
+      const tbody = document.getElementById("payBody");
       tbody.innerHTML = "";
 
-      const numRow = document.createElement("tr");
-      numRow.className = "col-no-row";
+      const numTr = document.createElement("tr");
+      numTr.className = "col-num-row";
       for (let i = 1; i <= 23; i++) {
         const td = document.createElement("td");
         td.textContent = i;
-        numRow.appendChild(td);
+        numTr.appendChild(td);
       }
-      tbody.appendChild(numRow);
+      tbody.appendChild(numTr);
 
-      rows.forEach((r, i) => {
+      rows.forEach((r, idx) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="center">${i + 1}</td>
-          <td>${r.monthLabel}</td>
-          <td class="center">${r.daPct}</td>
-          <td class="num">${fmt(r.basicPay)}</td>
-          <td class="num">${fmt(r.gradePay)}</td>
-          <td class="num">${fmt(r.da)}</td>
-          <td class="num">${fmt(r.ca)}</td>
-          <td class="num">${fmt(r.cca)}</td>
-          <td class="num">${fmt(r.hra)}</td>
-          <td class="num">${fmt(r.ir)}</td>
-          <td class="num">${fmt(r.otherPay)}</td>
-          <td class="num">${fmt(r.gross)}</td>
-          <td class="num">${fmt(r.gpf)}</td>
-          <td class="num">${fmt(r.npsDed)}</td>
-          <td class="num">${fmt(r.gis)}</td>
-          <td class="num">0</td>
-          <td class="num">0</td>
-          <td class="num">0</td>
-          <td class="num">${fmt(r.profTax)}</td>
-          <td class="num">${fmt(r.incTax)}</td>
-          <td class="num">${fmt(r.otherDed)}</td>
-          <td class="num">${fmt(r.totDed)}</td>
-          <td class="num">${fmt(r.net)}</td>
+          <td class="center">${idx + 1}</td>
+          <td>${r.monthLabel || ""}</td>
+          <td class="center">${r.daPercent || ""}</td>
+          <td class="num">${fmtNum(r.basicPay)}</td>
+          <td class="num">${fmtNum(r.gradePay)}</td>
+          <td class="num">${fmtNum(r.da)}</td>
+          <td class="num">${fmtNum(r.ca)}</td>
+          <td class="num">${fmtNum(r.cca)}</td>
+          <td class="num">${fmtNum(r.hra)}</td>
+          <td class="num">${fmtNum(r.interimRelief)}</td>
+          <td class="num">${fmtNum(r.otherPayment)}</td>
+          <td class="num">${fmtNum(r.grossSalary)}</td>
+          <td class="num">${fmtNum(r.gpf)}</td>
+          <td class="num">${fmtNum(r.npsDed)}</td>
+          <td class="num">${fmtNum(r.gis)}</td>
+          <td class="num">${fmtNum(r.recovery)}</td>
+          <td class="num">${fmtNum(r.recoveries)}</td>
+          <td class="num">${fmtNum(r.advance)}</td>
+          <td class="num">${fmtNum(r.profTax)}</td>
+          <td class="num">${fmtNum(r.incTax)}</td>
+          <td class="num">${fmtNum(r.otherDed)}</td>
+          <td class="num">${fmtNum(r.totalDed)}</td>
+          <td class="num">${fmtNum(r.netSalary)}</td>
         `;
         tbody.appendChild(tr);
+        keys.forEach(k => totals[k] += Number(r[k]) || 0);
       });
 
-      const gt = document.createElement("tr");
-      gt.className = "total-tr";
-      gt.innerHTML = `
+      const totTr = document.createElement("tr");
+      totTr.className = "total-row";
+      totTr.innerHTML = `
         <td class="center">${rows.length + 1}</td>
         <td>Grand Total</td>
         <td></td>
-        <td class="num">${fmt(tot.basicPay)}</td>
-        <td class="num">${fmt(tot.gradePay)}</td>
-        <td class="num">${fmt(tot.da)}</td>
-        <td class="num">${fmt(tot.ca)}</td>
-        <td class="num">${fmt(tot.cca)}</td>
-        <td class="num">${fmt(tot.hra)}</td>
-        <td class="num">${fmt(tot.ir)}</td>
-        <td class="num">${fmt(tot.otherPay)}</td>
-        <td class="num">${fmt(tot.gross)}</td>
-        <td class="num">${fmt(tot.gpf)}</td>
-        <td class="num">${fmt(tot.npsDed)}</td>
-        <td class="num">${fmt(tot.gis)}</td>
-        <td class="num">0</td>
-        <td class="num">0</td>
-        <td class="num">0</td>
-        <td class="num">${fmt(tot.profTax)}</td>
-        <td class="num">${fmt(tot.incTax)}</td>
-        <td class="num">${fmt(tot.otherDed)}</td>
-        <td class="num">${fmt(tot.totDed)}</td>
-        <td class="num">${fmt(tot.net)}</td>
+        <td class="num">${fmtNum(totals.basicPay)}</td>
+        <td class="num">${fmtNum(totals.gradePay)}</td>
+        <td class="num">${fmtNum(totals.da)}</td>
+        <td class="num">${fmtNum(totals.ca)}</td>
+        <td class="num">${fmtNum(totals.cca)}</td>
+        <td class="num">${fmtNum(totals.hra)}</td>
+        <td class="num">${fmtNum(totals.interimRelief)}</td>
+        <td class="num">${fmtNum(totals.otherPayment)}</td>
+        <td class="num">${fmtNum(totals.grossSalary)}</td>
+        <td class="num">${fmtNum(totals.gpf)}</td>
+        <td class="num">${fmtNum(totals.npsDed)}</td>
+        <td class="num">${fmtNum(totals.gis)}</td>
+        <td class="num">${fmtNum(totals.recovery)}</td>
+        <td class="num">${fmtNum(totals.recoveries)}</td>
+        <td class="num">${fmtNum(totals.advance)}</td>
+        <td class="num">${fmtNum(totals.profTax)}</td>
+        <td class="num">${fmtNum(totals.incTax)}</td>
+        <td class="num">${fmtNum(totals.otherDed)}</td>
+        <td class="num">${fmtNum(totals.totalDed)}</td>
+        <td class="num">${fmtNum(totals.netSalary)}</td>
       `;
-      tbody.appendChild(gt);
+      tbody.appendChild(totTr);
 
-      const stdDed = tot.gross > 0 ? 75000 : 0;
-      const netTaxable = Math.max(0, tot.gross - stdDed);
-      const roundedInc = Math.round(netTaxable / 10) * 10;
-      const tx = calcTax(roundedInc);
-      const balancePayable = Math.max(0, tx.payable - tot.incTax);
+      renderForm16And12C(data, totals);
+    };
 
-      document.getElementById("f16EmpBlock").innerHTML = `<b>${m.ddoName}</b><br/>Treasury: ${m.treasury}`;
-      document.getElementById("f16StaffBlock").innerHTML = `<b>${m.empName}</b> (${m.designation})<br/>Emp Code: ${m.empCode}`;
-      document.getElementById("f16Tan").textContent = m.ddoCode;
-      document.getElementById("f16FyAy").textContent = `FY: ${m.fy} | AY: ${m.ay}`;
+    function syncForms() {
+      if (!window.currentPayload) return;
+      const keys = [
+        "basicPay", "gradePay", "da", "ca", "cca", "hra", "interimRelief", "otherPayment",
+        "grossSalary", "gpf", "npsDed", "gis", "recovery", "recoveries", "advance",
+        "profTax", "incTax", "otherDed", "totalDed", "netSalary"
+      ];
+      const totals = {};
+      keys.forEach(k => totals[k] = 0);
+      (window.currentPayload.rows || []).forEach(r => keys.forEach(k => totals[k] += Number(r[k]) || 0));
+      renderForm16And12C(window.currentPayload, totals);
+    }
 
-      document.getElementById("f16Rows").innerHTML = `
-        <tr><td>1. Gross Salary u/s 17(1)</td><td class="num">${fmt(tot.gross)}</td><td class="num bold">${fmt(tot.gross)}</td></tr>
-        <tr><td>2. Less: Standard Deduction u/s 16(ia)</td><td class="num">${fmt(stdDed)}</td><td class="num">${fmt(stdDed)}</td></tr>
-        <tr class="total-tr"><td>3. Income Chargeable under the head 'Salaries'</td><td class="num"></td><td class="num">${fmt(netTaxable)}</td></tr>
-        <tr><td>4. Total Taxable Income (Rounded off u/s 288B)</td><td class="num"></td><td class="num bold">${fmt(roundedInc)}</td></tr>
-        <tr class="slab-row"><td>(a) Up to Rs. 4,00,000 — NIL</td><td class="num">0</td><td class="num"></td></tr>
-        <tr class="slab-row"><td>(b) Rs. 4,00,001 to Rs. 8,00,000 @ 5% (on Rs. ${fmt(tx.s1)})</td><td class="num">${fmt(tx.t1)}</td><td class="num"></td></tr>
-        <tr class="slab-row"><td>(c) Rs. 8,00,001 to Rs. 12,00,000 @ 10% (on Rs. ${fmt(tx.s2)})</td><td class="num">${fmt(tx.t2)}</td><td class="num"></td></tr>
-        <tr><td>5. Tax on Total Income</td><td class="num">${fmt(tx.slabTotal)}</td><td class="num bold">${fmt(tx.slabTotal)}</td></tr>
-        <tr><td>6. Less: Rebate u/s 87A</td><td class="num">${fmt(tx.rebate)}</td><td class="num">${fmt(tx.rebate)}</td></tr>
-        <tr><td>7. Add: Health &amp; Education Cess @ 4%</td><td class="num">${fmt(tx.cess)}</td><td class="num">${fmt(tx.cess)}</td></tr>
-        <tr class="total-tr"><td>8. Total Tax Payable</td><td class="num"></td><td class="num">${fmt(tx.payable)}</td></tr>
-        <tr><td>9. Less: TDS Deducted</td><td class="num"></td><td class="num">${fmt(tot.incTax)}</td></tr>
-        <tr class="total-tr"><td>10. Net Tax Payable / (Refundable)</td><td class="num"></td><td class="num">${fmt(balancePayable)}</td></tr>
+    function renderForm16And12C(data, totals) {
+      const m = data.meta || {};
+      const empPan = (document.getElementById("mPan").value || "").trim();
+      const ddoPan = (document.getElementById("mDdoPan").value || "").trim();
+      const officeName = (document.getElementById("topOfficeInput").value || data.office || "").trim();
+      const hraExempt = Math.max(0, Number(document.getElementById("inpHraExempt").value || 0));
+      const otherIncome = Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0));
+      const febBalanceTds = Math.max(0, Number(document.getElementById("inpFebTds").value || 0));
+      const officerText = (document.getElementById("inpDdoOfficer").value || "B.E.O. REHLI").trim();
+
+      const grossSalary = Math.round(totals.grossSalary || 0);
+      const balanceAfterHra = Math.max(0, grossSalary - hraExempt);
+      const stdDeduction = balanceAfterHra > 0 ? 75000 : 0;
+      const incomeUnderSalaries = Math.max(0, balanceAfterHra - stdDeduction);
+      const grossTotalIncome = incomeUnderSalaries + otherIncome;
+      const totalIncomeRounded = Math.round(grossTotalIncome / 10) * 10;
+
+      const tax = computeExactExcelTax(totalIncomeRounded);
+      const advanceTdsAprToJan = Math.round(totals.incTax || 0);
+      const totalTdsPaid = advanceTdsAprToJan + febBalanceTds;
+      const netBalancePayable = Math.max(0, tax.totalTaxPayable - totalTdsPaid);
+      const todayStr = new Date().toLocaleDateString("en-GB");
+
+      document.getElementById("f16Employer").innerHTML =
+        `<b>${officeName}</b><br/>Employer: ${data.employerLine || "Block Education Officer (B.E.O.), Rehli, Dist. Sagar (M.P.)"}<br/>DDO: ${m.ddoName || "B.E.O. REHLI"} | Treasury: ${m.treasury || "Sagar Treasury"}`;
+      document.getElementById("f16Employee").innerHTML =
+        `<b>${m.empName || ""}</b> (${m.designation || ""})<br/>Office: ${officeName}<br/>Treasury / Emp Code: ${m.empCode || ""}`;
+      document.getElementById("f16DedPan").textContent = ddoPan || "-";
+      document.getElementById("f16DedTan").textContent = m.ddoCode || "-";
+      document.getElementById("f16EmpPan").textContent = empPan || "-";
+      document.getElementById("f16Period").textContent = `From: 01/04/2025   To: 31/03/2026 (FY ${m.fy || "2025-2026"})`;
+      document.getElementById("f16Ay").textContent = `Assessment Year: ${m.ay || "2026-27"}`;
+
+      document.getElementById("f16VerOfficer").textContent = officerText;
+      document.getElementById("f16VerDesig").textContent = m.ddoName || "B.E.O. REHLI";
+      document.getElementById("f16VerTax").textContent = fmtNum(totalTdsPaid);
+      document.getElementById("f16Place").textContent = "Rehli";
+      document.getElementById("f16Date").textContent = todayStr;
+      document.getElementById("f16SigOfficer").textContent = officerText;
+
+      document.getElementById("f16Body").innerHTML = `
+        <tr><td class="bold">1. Gross Salary</td><td class="num"></td><td class="num"></td></tr>
+        <tr><td>&nbsp;&nbsp;(a) Salary as per provisions contained in section 17(1)</td><td class="num">${fmtNum(grossSalary)}</td><td class="num"></td></tr>
+        <tr><td>&nbsp;&nbsp;(b) Value of perquisites u/s 17(2) &amp; (c) Profits in lieu of salary u/s 17(3)</td><td class="num">0</td><td class="num"></td></tr>
+        <tr><td class="bold">&nbsp;&nbsp;(d) Total Gross Salary</td><td class="num"></td><td class="num bold">${fmtNum(grossSalary)}</td></tr>
+        <tr><td>2. Less: Allowance to the extent exempt u/s 10(13A) (HRA Exemption)</td><td class="num">${fmtNum(hraExempt)}</td><td class="num">${fmtNum(hraExempt)}</td></tr>
+        <tr><td class="bold">3. Balance (1 - 2)</td><td class="num"></td><td class="num bold">${fmtNum(balanceAfterHra)}</td></tr>
+        <tr><td>4. Deductions u/s 16: Standard Deduction u/s 16(ia)</td><td class="num">${fmtNum(stdDeduction)}</td><td class="num">${fmtNum(stdDeduction)}</td></tr>
+        <tr><td class="bold">5. Income chargeable under the head 'Salaries' (3 - 4)</td><td class="num"></td><td class="num bold">${fmtNum(incomeUnderSalaries)}</td></tr>
+        <tr><td>6. Add: Any other income reported by the Employee</td><td class="num">${fmtNum(otherIncome)}</td><td class="num">${fmtNum(otherIncome)}</td></tr>
+        <tr class="total-row"><td>7. Gross Total Income (5 + 6)</td><td class="num"></td><td class="num">${fmtNum(grossTotalIncome)}</td></tr>
+        <tr><td class="bold">8. Total Taxable Income (Rounded off u/s 288B)</td><td class="num"></td><td class="num bold">${fmtNum(totalIncomeRounded)}</td></tr>
+        <tr><td colspan="3" class="bold" style="background:#f1f5f9;">9. Tax on Total Income (New Tax Regime Slabs - FY 2025-26 / AY 2026-27):</td></tr>
+        <tr class="slab-sub"><td>&nbsp;&nbsp;(i) Up to Rs. 4,00,000 — NIL</td><td class="num">0</td><td class="num">0</td></tr>
+        <tr class="slab-sub"><td>&nbsp;&nbsp;(ii) Rs. 4,00,001 to Rs. 8,00,000 @ 5% (Taxable Slab: Rs. ${fmtNum(tax.slab1Amt)})</td><td class="num">${fmtNum(tax.slab1Tax)}</td><td class="num"></td></tr>
+        <tr class="slab-sub"><td>&nbsp;&nbsp;(iii) Rs. 8,00,001 to Rs. 12,00,000 @ 10% (Taxable Slab: Rs. ${fmtNum(tax.slab2Amt)})</td><td class="num">${fmtNum(tax.slab2Tax)}</td><td class="num"></td></tr>
+        <tr class="slab-sub"><td>&nbsp;&nbsp;(iv) Rs. 12,00,001 to Rs. 16,00,000 @ 15% (Taxable Slab: Rs. ${fmtNum(tax.slab3Amt)})</td><td class="num">${fmtNum(tax.slab3Tax)}</td><td class="num"></td></tr>
+        <tr class="slab-sub"><td>&nbsp;&nbsp;(v) Rs. 16,00,001 to Rs. 20,00,000 @ 20% (Taxable Slab: Rs. ${fmtNum(tax.slab4Amt)})</td><td class="num">${fmtNum(tax.slab4Tax)}</td><td class="num"></td></tr>
+        <tr class="slab-sub"><td>&nbsp;&nbsp;(vi) Above Rs. 20,00,000 @ 25% / 30% (Taxable Slab: Rs. ${fmtNum(tax.slab5Amt + tax.slab6Amt)})</td><td class="num">${fmtNum(tax.slab5Tax + tax.slab6Tax)}</td><td class="num"></td></tr>
+        <tr><td class="bold">10. Total Tax on Total Income</td><td class="num"></td><td class="num bold">${fmtNum(tax.totalSlabTax)}</td></tr>
+        <tr><td>11. Less: Rebate u/s 87A (Up to Rs. 60,000 if taxable income &le; Rs. 12,00,000)</td><td class="num">${fmtNum(tax.rebate87A)}</td><td class="num">${fmtNum(tax.rebate87A)}</td></tr>
+        <tr><td>12. Income Tax after Rebate (10 - 11)</td><td class="num"></td><td class="num">${fmtNum(tax.taxAfterRebate)}</td></tr>
+        <tr><td>13. Add: Health &amp; Education Cess @ 4% on item 12</td><td class="num">${fmtNum(tax.eduCess)}</td><td class="num">${fmtNum(tax.eduCess)}</td></tr>
+        <tr class="total-row"><td>14. Total Tax Payable (12 + 13)</td><td class="num"></td><td class="num">${fmtNum(tax.totalTaxPayable)}</td></tr>
+        <tr><td>15. Less: Advance Tax / TDS Paid during FY ${m.fy || "2025-2026"}</td><td class="num"></td><td class="num">${fmtNum(totalTdsPaid)}</td></tr>
+        <tr class="total-row"><td>16. Net Tax Payable / (Refundable) (14 - 15)</td><td class="num"></td><td class="num">${fmtNum(netBalancePayable)}</td></tr>
       `;
 
-      document.getElementById("f12Emp").textContent = `${m.empName} (${m.designation})`;
-      document.getElementById("f12FyAy").textContent = `${m.fy} / ${m.ay}`;
-      document.getElementById("f12Office").textContent = m.ddoName;
-      document.getElementById("f12Code").textContent = m.empCode;
+      document.getElementById("f16TdsDepositBody").innerHTML = `
+        <tr><td class="center">1</td><td>Advance Tax Deducted from April 2025 to January 2026</td><td class="num">${fmtNum(advanceTdsAprToJan)}</td><td class="num">0</td><td class="num">${fmtNum(advanceTdsAprToJan)}</td></tr>
+        <tr><td class="center">2</td><td>Balance Tax Deducted from February 2026 Salary</td><td class="num">${fmtNum(febBalanceTds)}</td><td class="num">0</td><td class="num">${fmtNum(febBalanceTds)}</td></tr>
+        <tr class="total-row"><td colspan="2">Total Tax Deducted &amp; Deposited (Rs.)</td><td class="num">${fmtNum(totalTdsPaid)}</td><td class="num">0</td><td class="num">${fmtNum(totalTdsPaid)}</td></tr>
+      `;
 
-      document.getElementById("f12Rows").innerHTML = `
-        <tr><td class="center">1(a)</td><td>Salary (Basic Pay + DA + Allowances)</td><td class="num">${fmt(tot.basicPay + tot.gradePay + tot.da + tot.ca + tot.cca + tot.hra + tot.ir)}</td></tr>
-        <tr><td class="center">1(b)</td><td>Arrears / Other Salary Components</td><td class="num">${fmt(tot.otherPay)}</td></tr>
-        <tr class="total-tr"><td class="center">1</td><td>Total Income from Salary</td><td class="num">${fmt(tot.gross)}</td></tr>
-        <tr><td class="center">2</td><td>Less: Standard Deduction u/s 16(ia)</td><td class="num">${fmt(stdDed)}</td></tr>
-        <tr class="total-tr"><td class="center">3</td><td>Net Taxable Income (Rounded off)</td><td class="num">${fmt(roundedInc)}</td></tr>
-        <tr><td class="center">4</td><td>Tax on Total Income</td><td class="num">${fmt(tx.slabTotal)}</td></tr>
-        <tr><td class="center">5</td><td>Less: Rebate u/s 87A</td><td class="num">${fmt(tx.rebate)}</td></tr>
-        <tr><td class="center">6</td><td>Health &amp; Education Cess @ 4%</td><td class="num">${fmt(tx.cess)}</td></tr>
-        <tr class="total-tr"><td class="center">7</td><td>Total Tax Payable</td><td class="num">${fmt(tx.payable)}</td></tr>
-        <tr><td class="center">8</td><td>Less: Tax Deducted at Source (TDS)</td><td class="num">${fmt(tot.incTax)}</td></tr>
-        <tr class="total-tr"><td class="center">9</td><td>Net Tax Payable / (Refundable)</td><td class="num">${fmt(balancePayable)}</td></tr>
+      document.getElementById("f12Fy").textContent = m.fy || "2025-2026";
+      document.getElementById("f12Ay").textContent = m.ay || "2026-27";
+      document.getElementById("f12EmpName").textContent = `${m.empName || ""} — ${m.designation || ""}`;
+      document.getElementById("f12EmpPan").textContent = empPan || "-";
+      document.getElementById("f12Office").textContent = `${officeName} (${m.ddoName || "B.E.O. REHLI"})`;
+      document.getElementById("f12Place").textContent = "Rehli";
+      document.getElementById("f12Date").textContent = todayStr;
+      document.getElementById("f12SigEmp").textContent = m.empName || "";
+
+      const regularSalarySum = Math.round(totals.basicPay + totals.gradePay + totals.da + totals.ca + totals.cca + totals.hra + totals.interimRelief);
+      const arrearsOtherSum = Math.round(totals.otherPayment);
+
+      document.getElementById("f12Body").innerHTML = `
+        <tr><td class="center bold">1</td><td class="bold" colspan="2">Income from Salary u/s 17(1)</td></tr>
+        <tr><td class="center">(a)</td><td>Salary (Basic Pay + DA + HRA + CCA + Allowances)</td><td class="num">${fmtNum(regularSalarySum)}</td></tr>
+        <tr><td class="center">(b)</td><td>Arrears / Encashment of Leave / Other Allowances</td><td class="num">${fmtNum(arrearsOtherSum)}</td></tr>
+        <tr class="total-row"><td class="center">Total</td><td>Total Income from Salary (1a + 1b)</td><td class="num">${fmtNum(grossSalary)}</td></tr>
+        <tr><td class="center">2</td><td>Less: Exempt Allowance u/s 10(13A) (HRA Exemption)</td><td class="num">${fmtNum(hraExempt)}</td></tr>
+        <tr><td class="center">3</td><td>Net Taxable Income from House Property / Capital Gains</td><td class="num">0</td></tr>
+        <tr><td class="center">4</td><td>Income from Other Sources (Interest, etc.)</td><td class="num">${fmtNum(otherIncome)}</td></tr>
+        <tr class="total-row"><td class="center">5</td><td>Gross Total Income</td><td class="num">${fmtNum(balanceAfterHra + otherIncome)}</td></tr>
+        <tr><td class="center">6</td><td>Less: Standard Deduction u/s 16(ia) (Max Rs. 75,000)</td><td class="num">${fmtNum(stdDeduction)}</td></tr>
+        <tr class="total-row"><td class="center">7</td><td>Net Taxable Income (Rounded off to nearest Rs. 10 u/s 288B)</td><td class="num">${fmtNum(totalIncomeRounded)}</td></tr>
+        <tr><td class="center bold">8</td><td class="bold" colspan="2">Slab-wise Tax Computation (New Tax Regime):</td></tr>
+        <tr class="slab-sub"><td class="center">(i)</td><td>Up to Rs. 4,00,000 — NIL</td><td class="num">0</td></tr>
+        <tr class="slab-sub"><td class="center">(ii)</td><td>Rs. 4,00,001 to Rs. 8,00,000 @ 5% (on Rs. ${fmtNum(tax.slab1Amt)})</td><td class="num">${fmtNum(tax.slab1Tax)}</td></tr>
+        <tr class="slab-sub"><td class="center">(iii)</td><td>Rs. 8,00,001 to Rs. 12,00,000 @ 10% (on Rs. ${fmtNum(tax.slab2Amt)})</td><td class="num">${fmtNum(tax.slab2Tax)}</td></tr>
+        <tr class="slab-sub"><td class="center">(iv)</td><td>Rs. 12,00,001 to Rs. 16,00,000 @ 15% (on Rs. ${fmtNum(tax.slab3Amt)})</td><td class="num">${fmtNum(tax.slab3Tax)}</td></tr>
+        <tr class="slab-sub"><td class="center">(v)</td><td>Rs. 16,00,001 to Rs. 20,00,000 @ 20% (on Rs. ${fmtNum(tax.slab4Amt)})</td><td class="num">${fmtNum(tax.slab4Tax)}</td></tr>
+        <tr class="slab-sub"><td class="center">(vi)</td><td>Above Rs. 20,00,000 @ 25% / 30% (on Rs. ${fmtNum(tax.slab5Amt + tax.slab6Amt)})</td><td class="num">${fmtNum(tax.slab5Tax + tax.slab6Tax)}</td></tr>
+        <tr><td class="center">9</td><td class="bold">Total Tax Calculated on Taxable Income</td><td class="num bold">${fmtNum(tax.totalSlabTax)}</td></tr>
+        <tr><td class="center">10</td><td>Less: Rebate u/s 87A (Up to Rs. 60,000 where taxable income &le; Rs. 12,00,000)</td><td class="num">${fmtNum(tax.rebate87A)}</td></tr>
+        <tr><td class="center">11</td><td>Add: Health &amp; Education Cess @ 4%</td><td class="num">${fmtNum(tax.eduCess)}</td></tr>
+        <tr class="total-row"><td class="center">12</td><td>Total Income Tax Payable (9 - 10 + 11)</td><td class="num">${fmtNum(tax.totalTaxPayable)}</td></tr>
+        <tr><td class="center">13</td><td>Less: Advance Tax / TDS Paid during FY ${m.fy || "2025-2026"}</td><td class="num">${fmtNum(totalTdsPaid)}</td></tr>
+        <tr class="total-row"><td class="center">14</td><td>Net Income Tax Payable / (Refundable)</td><td class="num">${fmtNum(netBalancePayable)}</td></tr>
       `;
     }
+
+    function downloadDocPdf(elementId, baseFileName, isLandscape) {
+      const target = document.getElementById(elementId);
+      if (!target) return;
+
+      if (typeof html2pdf === "undefined") {
+        printSingleDocument(elementId === "payslipArea" ? "payslip" : (elementId === "form16Area" ? "form16" : "form12c"));
+        return;
+      }
+
+      const clone = target.cloneNode(true);
+      const origInputs = target.querySelectorAll(".inline-input");
+      const clonedInputs = clone.querySelectorAll(".inline-input");
+      origInputs.forEach((inp, i) => {
+        const span = document.createElement("span");
+        span.textContent = inp.value || "";
+        clonedInputs[i].replaceWith(span);
+      });
+
+      const empName = (window.currentPayload.meta.empName || "Employee").replace(/[^\w\-]+/g, "_");
+      const fy = (window.currentPayload.meta.fy || "2025_26").replace(/[^\w\-]+/g, "_");
+
+      window.showRoundLoader(`${baseFileName} PDF तैयार हो रही है...`);
+      html2pdf()
+        .set({
+          margin: 5,
+          filename: `${empName}_${baseFileName}_${fy}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: "mm", format: "a4", orientation: isLandscape ? "landscape" : "portrait" }
+        })
+        .from(clone)
+        .save()
+        .then(() => {
+          window.hideRoundLoader();
+          window.setStatus(`PDF डाउनलोड हो गई है: ${empName}_${baseFileName}_${fy}.pdf`);
+        })
+        .catch(() => {
+          window.hideRoundLoader();
+          printSingleDocument(elementId === "payslipArea" ? "payslip" : (elementId === "form16Area" ? "form16" : "form12c"));
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      toggleAddFieldsByType();
+      window.renderAllDocuments(window.currentPayload);
+    });
   </script>
 </body>
 </html>
