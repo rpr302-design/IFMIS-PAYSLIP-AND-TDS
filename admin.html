@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — IFMIS Payslip &amp; TDS (Created by Rehli Technical Roshan Prajapati)</title>
+  <style>
+    :root {
+      --primary: #0f294a;
+      --accent: #0d8a55;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --blue: #0284c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .admin-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    .admin-title { font-size: 16px; font-weight: 800; }
+    .admin-sub { font-size: 12px; color: #fde047; font-weight: 700; margin-top: 2px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    button, select, input[type="text"], input[type="number"], input[type="password"] {
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    button {
+      border: none;
+      padding: 7px 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-white { background: #ffffff; color: var(--primary); }
+    .btn-green { background: var(--accent); color: #ffffff; }
+    .btn-red { background: var(--danger); color: #ffffff; }
+    .btn-amber { background: var(--warn); color: #ffffff; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-dark { background: #334155; color: #ffffff; }
+
+    .container {
+      max-width: 1460px;
+      margin: 12px auto 28px;
+      padding: 0 12px;
+    }
+
+    .lock-card {
+      max-width: 400px;
+      margin: 60px auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+
+    .lock-card input {
+      width: 100%;
+      border: 1px solid #94a3b8;
+      padding: 8px 10px;
+      margin: 10px 0 12px;
+      font-weight: 700;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .stat-card.green { border-left-color: var(--accent); }
+    .stat-card.amber { border-left-color: var(--warn); }
+    .stat-card.red { border-left-color: var(--danger); }
+    .stat-card.navy { border-left-color: var(--primary); }
+
+    .stat-label { font-size: 11.5px; color: #475569; font-weight: 700; }
+    .stat-val { font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+      overflow-x: auto;
+    }
+
+    .box-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .box-title { font-size: 14px; font-weight: 800; color: var(--primary); }
+
+    .controls-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .controls-inline input, .controls-inline select {
+      border: 1px solid #94a3b8;
+      padding: 5px 8px;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 6px;
+      vertical-align: middle;
+    }
+
+    th { background: #e2e8f0; font-weight: 700; text-align: left; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+    .bold { font-weight: 700; }
+
+    .pill-pending { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+    .pill-verified { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+    .pill-rejected { background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+    .pill-blocked { background: #1e293b; color: #ffffff; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+    .pill-active { background: #dbeafe; color: #1e40af; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      max-width: 520px;
+      width: 100%;
+      border-radius: 10px;
+      padding: 16px;
+      border-top: 4px solid var(--primary);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+    .field-group label { font-weight: 700; }
+    .field-group input, .field-group select { border: 1px solid #94a3b8; padding: 6px 8px; }
+
+    .hidden { display: none !important; }
+    .footer-credit { text-align: center; font-size: 12px; font-weight: 700; color: #475569; padding: 12px 0 24px; }
+
+    @media print {
+      .admin-header, .controls-inline, button, .action-col, .footer-credit {
+        display: none !important;
+      }
+      body { background: #ffffff; }
+      .box, .stat-card { box-shadow: none; border: 1px solid #64748b; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-header">
+    <div>
+      <div class="admin-title">ADMIN CONTROL &amp; VERIFICATION PANEL (quiz-50de6)</div>
+      <div class="admin-sub">Created by Rehli Technical Roshan Prajapati</div>
+    </div>
+    <div class="btn-row" id="adminTopActions" style="display:none;">
+      <select id="adminSessionFilter" onchange="refreshAdminDashboard()" style="font-weight:700;">
+        <option value="ALL">सभी सत्र (All Sessions)</option>
+        <option value="2024-2025">2024-2025</option>
+        <option value="2025-2026" selected>2025-2026</option>
+        <option value="2026-2027">2026-2027</option>
+      </select>
+      <button class="btn-white" onclick="refreshAdminDashboard()">रीफ़्रेश करें</button>
+      <button class="btn-blue" onclick="exportPaymentsCsv()">CSV डाउनलोड करें</button>
+      <button class="btn-amber" onclick="window.print()">प्रिंट रिपोर्ट</button>
+      <button class="btn-red" onclick="lockAdminSession()">Lock</button>
+    </div>
+  </div>
+
+  <!-- Admin PIN Lock Screen -->
+  <div id="adminLockScreen" class="lock-card">
+    <div class="bold" style="font-size:16px; color:#0f294a;">एडमिन लॉगिन (Admin PIN)</div>
+    <div style="font-size:12px; color:#475569; margin-top:4px;">
+      पेमेंट वेरिफिकेशन, यूज़र प्रबंधन, आँकड़े और रिपोर्ट देखने के लिए PIN दर्ज करें
+    </div>
+    <input type="password" id="adminLoginPin" placeholder="Admin PIN (Default: 1234)" />
+    <button class="btn-green" style="width:100%; padding:9px;" onclick="verifyAdminLoginPin()">प्रवेश करें (Unlock)</button>
+  </div>
+
+  <!-- Main Admin Dashboard -->
+  <div id="adminMainContent" class="container hidden">
+
+    <!-- 1. संख्यात्मक आँकड़े व कुल राशि -->
+    <div class="stats-grid">
+      <div class="stat-card navy">
+        <div class="stat-label">कुल रजिस्टर्ड यूज़र</div>
+        <div class="stat-val" id="stTotalUsers">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">सक्रिय प्लान वाले यूज़र</div>
+        <div class="stat-val" id="stActivePlans">0</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">पेंडिंग पेमेंट (संख्या)</div>
+        <div class="stat-val" id="stPendingCount">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">वेरिफाइड पेमेंट (संख्या)</div>
+        <div class="stat-val" id="stVerifiedCount">0</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">ब्लॉक / रिजेक्टेड यूज़र</div>
+        <div class="stat-val" id="stBlockedRejected">0</div>
+      </div>
+      <div class="stat-card navy">
+        <div class="stat-label">कुल सेव पे-स्लिप रिकॉर्ड</div>
+        <div class="stat-val" id="stTotalRecords">0</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">पेंडिंग अमाउंट (₹)</div>
+        <div class="stat-val" id="stPendingAmount">₹0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">कुल प्राप्त/दर्ज अमाउंट (₹)</div>
+        <div class="stat-val" id="stTotalAmount">₹0</div>
+      </div>
+    </div>
+
+    <!-- 2. पेंडिंग पेमेंट लिस्ट (Verify / Reject) -->
+    <div class="box">
+      <div class="box-head">
+        <div class="box-title">पेंडिंग पेमेंट लिस्ट (Pending UTR Verification)</div>
+        <div class="controls-inline">
+          <input type="text" id="paySearchInput" placeholder="UTR, Mobile या User ID खोजें..." oninput="renderPaymentsSection()" style="width:200px;" />
+          <select id="payStatusFilter" onchange="renderPaymentsSection()">
+            <option value="Pending" selected>केवल Pending</option>
+            <option value="ALL">सभी पेमेंट (Pending / Verified / Rejected)</option>
+            <option value="Verified">केवल Verified</option>
+            <option value="Rejected">केवल Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>दिनांक / समय</th>
+            <th>यूज़र नाम / ID</th>
+            <th>मोबाइल</th>
+            <th>Role</th>
+            <th>Plan / Type</th>
+            <th>Amount</th>
+            <th>UTR No.</th>
+            <th>Status</th>
+            <th class="action-col">कार्रवाई (Verify / Reject)</th>
+          </tr>
+        </thead>
+        <tbody id="pendingPaymentsTbody"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. माह-वार व वर्ष-वार (Month-wise & Year-wise) रिपोर्ट -->
+    <div class="two-col">
+      <div class="box">
+        <div class="box-head">
+          <div class="box-title">वर्ष-वार (Session-wise) पेमेंट व रिकॉर्ड सारांश</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>सत्र (Session)</th>
+              <th>पेमेंट संख्या</th>
+              <th>कुल अमाउंट (₹)</th>
+              <th>पे-स्लिप रिकॉर्ड</th>
+            </tr>
+          </thead>
+          <tbody id="yearWiseTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <div class="box-title">माह-वार (Month-wise) पेमेंट अमाउंट रिपोर्ट</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>माह (YYYY-MM)</th>
+              <th>पेमेंट संख्या</th>
+              <th>Pending राशि (₹)</th>
+              <th>कुल राशि (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="monthWiseTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. सभी यूज़र प्रबंधन (ID/Password बदलें, सुधारें, Block/Unblock, हटाएँ) -->
+    <div class="box">
+      <div class="box-head">
+        <div class="box-title">सभी यूज़र प्रबंधन (ID / Password बदलें, सुधारें, Block, हटाएँ)</div>
+        <div class="controls-inline">
+          <input type="text" id="userSearchInput" placeholder="नाम, मोबाइल या ID से खोजें..." oninput="renderUsersTable()" style="width:210px;" />
+          <select id="userRoleFilter" onchange="renderUsersTable()">
+            <option value="ALL">सभी Role</option>
+            <option value="employee">Employee</option>
+            <option value="citizen">Citizen</option>
+            <option value="office">Office</option>
+          </select>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>मोबाइल</th>
+            <th>नाम</th>
+            <th>User ID</th>
+            <th>Role</th>
+            <th>स्थायी ऑफिस</th>
+            <th>Plan / सीमा</th>
+            <th>Payment</th>
+            <th>अकाउंट स्थिति</th>
+            <th class="action-col">प्रबंधन (Edit / ID-Pass / Block / Delete)</th>
+          </tr>
+        </thead>
+        <tbody id="usersListTbody"></tbody>
+      </table>
+    </div>
+
+    <!-- 5. सेव किए गए पे-स्लिप रिकॉर्ड्स सूची -->
+    <div class="box">
+      <div class="box-head">
+        <div class="box-title">सेव किए गए पे-स्लिप रिकॉर्ड्स (सत्र व कर्मचारी अनुसार)</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>सत्र (Session)</th>
+            <th>कर्मचारी नाम</th>
+            <th>Emp Code</th>
+            <th>Owner Mobile</th>
+            <th>Role</th>
+            <th>ऑफिस</th>
+            <th class="action-col">हटाएँ</th>
+          </tr>
+        </thead>
+        <tbody id="savedRecordsTbody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-credit">Created by Rehli Technical Roshan Prajapati</div>
+  </div>
+
+  <!-- यूज़र सुधार व ID / Password बदलने का मोडल -->
+  <div class="modal-backdrop" id="editUserModal">
+    <div class="modal-card">
+      <div class="box-head">
+        <div class="box-title">यूज़र विवरण व ID / Password बदलें</div>
+        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeEditUserModal()">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label>मोबाइल नंबर (Lock)</label>
+          <input type="text" id="euMobile" readonly style="background:#f1f5f9;" />
+        </div>
+        <div class="field-group">
+          <label>नाम</label>
+          <input type="text" id="euName" />
+        </div>
+        <div class="field-group">
+          <label>नया / वर्तमान User ID</label>
+          <input type="text" id="euUserId" />
+        </div>
+        <div class="field-group">
+          <label>नया / वर्तमान Password</label>
+          <input type="text" id="euPassword" />
+        </div>
+        <div class="field-group">
+          <label>Plan Name</label>
+          <input type="text" id="euPlanName" />
+        </div>
+        <div class="field-group">
+          <label>कर्मचारी सीमा (Max Employees)</label>
+          <input type="number" id="euMaxEmp" />
+        </div>
+        <div class="field-group">
+          <label>Plan Active?</label>
+          <select id="euPlanActive">
+            <option value="true">Active (हाँ)</option>
+            <option value="false">Inactive (नहीं)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Plan Expiry (YYYY-MM-DD)</label>
+          <input type="text" id="euExpiry" placeholder="2027-12-09" />
+        </div>
+        <div class="field-group" style="grid-column: span 2;">
+          <label>स्थायी ऑफिस नाम</label>
+          <input type="text" id="euOffice" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeEditUserModal()">रद्द करें</button>
+        <button class="btn-green" onclick="saveUserChangesAdmin()">सुधार सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDocs, updateDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDIz5LrtNc7ADuh1IwB3rg6tjbeX3o_ioM",
+      authDomain: "quiz-50de6.firebaseapp.com",
+      databaseURL: "https://quiz-50de6-default-rtdb.firebaseio.com",
+      projectId: "quiz-50de6",
+      storageBucket: "quiz-50de6.firebasestorage.app",
+      messagingSenderId: "67684737868",
+      appId: "1:67684737868:web:1ff70833df41f516bea5e9",
+      measurementId: "G-EKJXQ1WETH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const USERS_COL = "ifmis_users";
+    const RECORDS_COL = "ifmis_payslip_records";
+    const PAYMENTS_COL = "ifmis_payments";
+    const UTRS_COL = "ifmis_used_utrs";
+
+    const ADMIN_PIN = "1234";
+
+    let allUsers = [];
+    let allPayments = [];
+    let allRecords = [];
+
+    function fmtRs(n) {
+      return "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
+    }
+
+    window.verifyAdminLoginPin = async function () {
+      const pin = (document.getElementById("adminLoginPin").value || "").trim();
+      if (pin !== ADMIN_PIN) {
+        alert("गलत Admin PIN!");
+        return;
+      }
+      document.getElementById("adminLockScreen").classList.add("hidden");
+      document.getElementById("adminMainContent").classList.remove("hidden");
+      document.getElementById("adminTopActions").style.display = "flex";
+      await window.refreshAdminDashboard();
+    };
+
+    window.lockAdminSession = function () {
+      document.getElementById("adminLoginPin").value = "";
+      document.getElementById("adminMainContent").classList.add("hidden");
+      document.getElementById("adminTopActions").style.display = "none";
+      document.getElementById("adminLockScreen").classList.remove("hidden");
+    };
+
+    window.refreshAdminDashboard = async function () {
+      const [uSnap, pSnap, rSnap] = await Promise.all([
+        getDocs(collection(db, USERS_COL)),
+        getDocs(collection(db, PAYMENTS_COL)),
+        getDocs(collection(db, RECORDS_COL))
+      ]);
+
+      allUsers = [];
+      uSnap.forEach(d => allUsers.push(d.data()));
+
+      allPayments = [];
+      pSnap.forEach(d => allPayments.push(d.data()));
+
+      allRecords = [];
+      rSnap.forEach(d => allRecords.push(d.data()));
+
+      renderNumericalStats();
+      renderPaymentsSection();
+      renderYearAndMonthReports();
+      renderUsersTable();
+      renderSavedRecordsTable();
+    };
+
+    function getSessionFromRecordOrUser(rec, userMap) {
+      if (rec.session) return rec.session;
+      const u = userMap[rec.mobile || rec.ownerMobile];
+      if (u && u.planExpiry) {
+        const yr = parseInt(u.planExpiry.slice(0, 4), 10);
+        if (!isNaN(yr)) return `${yr - 1}-${yr}`;
+      }
+      if (rec.createdAt) {
+        const d = new Date(rec.createdAt);
+        if (!isNaN(d.getTime())) {
+          const y = d.getFullYear();
+          return d.getMonth() >= 3 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+        }
+      }
+      return "2025-2026";
+    }
+
+    function renderNumericalStats() {
+      const activeCount = allUsers.filter(u => u.planActive && !u.blocked && u.paymentStatus !== "Rejected").length;
+      const blockedOrRej = allUsers.filter(u => u.blocked || u.paymentStatus === "Rejected").length;
+      const pendingPays = allPayments.filter(p => (p.status || "Pending") === "Pending");
+      const verifiedPays = allPayments.filter(p => p.status === "Verified");
+
+      const pendingAmt = pendingPays.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const totalAmt = allPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+
+      document.getElementById("stTotalUsers").textContent = allUsers.length;
+      document.getElementById("stActivePlans").textContent = activeCount;
+      document.getElementById("stPendingCount").textContent = pendingPays.length;
+      document.getElementById("stVerifiedCount").textContent = verifiedPays.length;
+      document.getElementById("stBlockedRejected").textContent = blockedOrRej;
+      document.getElementById("stTotalRecords").textContent = allRecords.length;
+      document.getElementById("stPendingAmount").textContent = fmtRs(pendingAmt);
+      document.getElementById("stTotalAmount").textContent = fmtRs(totalAmt);
+    }
+
+    window.renderPaymentsSection = function () {
+      const q = (document.getElementById("paySearchInput").value || "").trim().toLowerCase();
+      const stFilter = document.getElementById("payStatusFilter").value;
+      const userMap = {};
+      allUsers.forEach(u => { userMap[u.mobile] = u; });
+
+      const utrFreq = {};
+      allPayments.forEach(p => {
+        if (p.utr) utrFreq[p.utr] = (utrFreq[p.utr] || 0) + 1;
+      });
+
+      const list = allPayments.filter(p => {
+        const st = p.status || "Pending";
+        if (stFilter !== "ALL" && st !== stFilter) return false;
+        if (!q) return true;
+        const u = userMap[p.mobile] || {};
+        return (p.utr || "").toLowerCase().includes(q) ||
+          (p.mobile || "").toLowerCase().includes(q) ||
+          (p.userId || "").toLowerCase().includes(q) ||
+          (u.name || "").toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById("pendingPaymentsTbody");
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="center">कोई पेमेंट रिकॉर्ड नहीं मिला।</td></tr>';
+        return;
+      }
+
+      list.forEach((p, i) => {
+        const u = userMap[p.mobile] || {};
+        const st = p.status || "Pending";
+        const pillClass = st === "Verified" ? "pill-verified" : (st === "Rejected" ? "pill-rejected" : "pill-pending");
+        const dupBadge = (p.utr && utrFreq[p.utr] > 1) ? ' <span class="pill-rejected">DUP!</span>' : "";
+        const dtStr = p.createdAt ? new Date(p.createdAt).toLocaleString("en-IN") : "-";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="center">${i + 1}</td>
+          <td>${dtStr}</td>
+          <td><b>${u.name || "-"}</b><br/><small>ID: ${p.userId || "-"}</small></td>
+          <td>${p.mobile || "-"}</td>
+          <td>${(p.role || "").toUpperCase()}</td>
+          <td>${p.planName || p.type || "-"}</td>
+          <td class="num bold">${fmtRs(p.amount)}</td>
+          <td class="bold">${p.utr || "-"}${dupBadge}</td>
+          <td class="center"><span class="${pillClass}">${st}</span></td>
+          <td class="center action-col">
+            <button class="btn-green" style="padding:3px 7px;" onclick="adminVerifyPayment('${p.payId}', '${p.mobile}', '${p.type || "PLAN"}')">Verify</button>
+            <button class="btn-red" style="padding:3px 7px;" onclick="adminRejectPayment('${p.payId}', '${p.mobile}', '${p.type || "PLAN"}')">Reject</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    };
+
+    window.adminVerifyPayment = async function (payId, mobile, payType) {
+      await updateDoc(doc(db, PAYMENTS_COL, payId), { status: "Verified", verifiedAt: new Date().toISOString() });
+      if (payType === "PLAN" && mobile && mobile !== "Guest") {
+        const nextYear = new Date();
+        nextYear.setFullYear(nextYear.getFullYear() + 1);
+        await updateDoc(doc(db, USERS_COL, mobile), {
+          paymentStatus: "Verified",
+          planActive: true,
+          planExpiry: nextYear.toISOString().slice(0, 10)
+        });
+      }
+      await window.refreshAdminDashboard();
+      alert("पेमेंट Verified कर दिया गया है।");
+    };
+
+    /* पेमेंट Reject करने पर यूज़र का प्लान स्वतः बंद हो जाएगा ताकि उसे दोबारा प्लान लेना पड़े */
+    window.adminRejectPayment = async function (payId, mobile, payType) {
+      await updateDoc(doc(db, PAYMENTS_COL, payId), { status: "Rejected", rejectedAt: new Date().toISOString() });
+      if (payType === "PLAN" && mobile && mobile !== "Guest") {
+        await updateDoc(doc(db, USERS_COL, mobile), {
+          paymentStatus: "Rejected",
+          planActive: false,
+          planName: "Rejected (Re-purchase Required)",
+          maxEmployees: 0
+        });
+      }
+      await window.refreshAdminDashboard();
+      alert("पेमेंट Rejected कर दिया गया है — यूज़र को अब दोबारा प्लान लेना होगा।");
+    };
+
+    function renderYearAndMonthReports() {
+      const userMap = {};
+      allUsers.forEach(u => { userMap[u.mobile] = u; });
+
+      const yrMap = {};
+      const moMap = {};
+
+      allPayments.forEach(p => {
+        const sess = getSessionFromRecordOrUser(p, userMap);
+        if (!yrMap[sess]) yrMap[sess] = { payCount: 0, amount: 0, recCount: 0 };
+        yrMap[sess].payCount += 1;
+        yrMap[sess].amount += Number(p.amount || 0);
+
+        const d = p.createdAt ? new Date(p.createdAt) : null;
+        const ym = (d && !isNaN(d.getTime()))
+          ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
+          : "Unknown";
+        if (!moMap[ym]) moMap[ym] = { count: 0, pendingAmt: 0, totalAmt: 0 };
+        moMap[ym].count += 1;
+        moMap[ym].totalAmt += Number(p.amount || 0);
+        if ((p.status || "Pending") === "Pending") {
+          moMap[ym].pendingAmt += Number(p.amount || 0);
+        }
+      });
+
+      allRecords.forEach(r => {
+        const sess = r.session || "2025-2026";
+        if (!yrMap[sess]) yrMap[sess] = { payCount: 0, amount: 0, recCount: 0 };
+        yrMap[sess].recCount += 1;
+      });
+
+      const yrTbody = document.getElementById("yearWiseTbody");
+      yrTbody.innerHTML = "";
+      Object.keys(yrMap).sort().forEach(yr => {
+        const item = yrMap[yr];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="bold">${yr}</td>
+          <td class="num">${item.payCount}</td>
+          <td class="num bold">${fmtRs(item.amount)}</td>
+          <td class="num">${item.recCount}</td>
+        `;
+        yrTbody.appendChild(tr);
+      });
+      if (!yrTbody.innerHTML) yrTbody.innerHTML = '<tr><td colspan="4" class="center">कोई डेटा नहीं</td></tr>';
+
+      const moTbody = document.getElementById("monthWiseTbody");
+      moTbody.innerHTML = "";
+      Object.keys(moMap).sort().reverse().forEach(mo => {
+        const item = moMap[mo];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="bold">${mo}</td>
+          <td class="num">${item.count}</td>
+          <td class="num">${fmtRs(item.pendingAmt)}</td>
+          <td class="num bold">${fmtRs(item.totalAmt)}</td>
+        `;
+        moTbody.appendChild(tr);
+      });
+      if (!moTbody.innerHTML) moTbody.innerHTML = '<tr><td colspan="4" class="center">कोई डेटा नहीं</td></tr>';
+    }
+
+    window.renderUsersTable = function () {
+      const q = (document.getElementById("userSearchInput").value || "").trim().toLowerCase();
+      const roleF = document.getElementById("userRoleFilter").value;
+
+      const list = allUsers.filter(u => {
+        if (roleF !== "ALL" && u.role !== roleF) return false;
+        if (!q) return true;
+        return (u.name || "").toLowerCase().includes(q) ||
+          (u.mobile || "").toLowerCase().includes(q) ||
+          (u.userId || "").toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById("usersListTbody");
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="center">कोई यूज़र नहीं मिला।</td></tr>';
+        return;
+      }
+
+      list.forEach((u, i) => {
+        const statusBadge = u.blocked
+          ? '<span class="pill-blocked">Blocked</span>'
+          : (u.planActive ? '<span class="pill-active">Active</span>' : '<span class="pill-pending">No Plan</span>');
+
+        const payBadge = u.paymentStatus === "Verified"
+          ? '<span class="pill-verified">Verified</span>'
+          : (u.paymentStatus === "Rejected" ? '<span class="pill-rejected">Rejected</span>' : '<span class="pill-pending">Pending/None</span>');
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="center">${i + 1}</td>
+          <td class="bold">${u.mobile}</td>
+          <td>${u.name || "-"}</td>
+          <td class="bold">${u.userId || "-"}</td>
+          <td>${(u.role || "").toUpperCase()}</td>
+          <td>${u.permanentOffice || "-"}</td>
+          <td>${u.planName || "Free"} (${u.maxEmployees || 0})</td>
+          <td class="center">${payBadge}</td>
+          <td class="center">${statusBadge}</td>
+          <td class="center action-col">
+            <button class="btn-blue" style="padding:3px 6px;" onclick="openEditUserByMobile('${u.mobile}')">Edit / ID-Pass</button>
+            <button class="btn-amber" style="padding:3px 6px;" onclick="toggleBlockUser('${u.mobile}', ${!!u.blocked})">${u.blocked ? "Unblock" : "Block"}</button>
+            <button class="btn-red" style="padding:3px 6px;" onclick="deleteUserAccount('${u.mobile}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    };
+
+    window.openEditUserByMobile = function (mobile) {
+      const u = allUsers.find(x => x.mobile === mobile);
+      if (!u) return;
+      document.getElementById("euMobile").value = u.mobile;
+      document.getElementById("euName").value = u.name || "";
+      document.getElementById("euUserId").value = u.userId || "";
+      document.getElementById("euPassword").value = u.password || "";
+      document.getElementById("euPlanName").value = u.planName || "Free";
+      document.getElementById("euMaxEmp").value = u.maxEmployees || 0;
+      document.getElementById("euPlanActive").value = String(!!u.planActive);
+      document.getElementById("euExpiry").value = u.planExpiry || "";
+      document.getElementById("euOffice").value = u.permanentOffice || "";
+      document.getElementById("editUserModal").style.display = "flex";
+    };
+
+    window.closeEditUserModal = function () {
+      document.getElementById("editUserModal").style.display = "none";
+    };
+
+    window.saveUserChangesAdmin = async function () {
+      const mobile = document.getElementById("euMobile").value;
+      if (!mobile) return;
+      await updateDoc(doc(db, USERS_COL, mobile), {
+        name: document.getElementById("euName").value.trim(),
+        userId: document.getElementById("euUserId").value.trim(),
+        password: document.getElementById("euPassword").value.trim(),
+        planName: document.getElementById("euPlanName").value.trim(),
+        maxEmployees: Number(document.getElementById("euMaxEmp").value || 0),
+        planActive: document.getElementById("euPlanActive").value === "true",
+        planExpiry: document.getElementById("euExpiry").value.trim(),
+        permanentOffice: document.getElementById("euOffice").value.trim()
+      });
+      window.closeEditUserModal();
+      await window.refreshAdminDashboard();
+      alert("यूज़र का विवरण / ID / Password सफलतापूर्वक अपडेट हो गया है।");
+    };
+
+    window.toggleBlockUser = async function (mobile, currentlyBlocked) {
+      await updateDoc(doc(db, USERS_COL, mobile), {
+        blocked: !currentlyBlocked,
+        planActive: !currentlyBlocked ? false : true
+      });
+      await window.refreshAdminDashboard();
+      alert(!currentlyBlocked ? "यूज़र ब्लॉक कर दिया गया है।" : "यूज़र अनब्लॉक कर दिया गया है।");
+    };
+
+    window.deleteUserAccount = async function (mobile) {
+      if (!confirm(`क्या आप वाकई मोबाइल नंबर ${mobile} का यूज़र खाता हटाना चाहते हैं?`)) return;
+      await deleteDoc(doc(db, USERS_COL, mobile));
+      await window.refreshAdminDashboard();
+      alert("यूज़र खाता हटा दिया गया है।");
+    };
+
+    function renderSavedRecordsTable() {
+      const selSess = document.getElementById("adminSessionFilter").value;
+      const list = allRecords.filter(r => selSess === "ALL" || r.session === selSess);
+      const tbody = document.getElementById("savedRecordsTbody");
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="center">कोई सेव पे-स्लिप रिकॉर्ड नहीं मिला।</td></tr>';
+        return;
+      }
+
+      list.forEach((r, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="center">${i + 1}</td>
+          <td class="bold">${r.session || "-"}</td>
+          <td>${r.empName || "-"}</td>
+          <td>${r.empCode || "-"}</td>
+          <td>${r.ownerMobile || "-"}</td>
+          <td>${(r.ownerRole || "").toUpperCase()}</td>
+          <td>${r.office || "-"}</td>
+          <td class="center action-col">
+            <button class="btn-red" style="padding:3px 6px;" onclick="deletePayslipRecord('${r.docId}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.deletePayslipRecord = async function (docId) {
+      if (!confirm("क्या आप यह पे-स्लिप रिकॉर्ड हटाना चाहते हैं?")) return;
+      await deleteDoc(doc(db, RECORDS_COL, docId));
+      await window.refreshAdminDashboard();
+    };
+
+    window.exportPaymentsCsv = function () {
+      const headers = ["PayId", "Mobile", "UserId", "Role", "PlanName", "Amount", "UTR", "Status", "CreatedAt"];
+      const lines = [headers.join(",")];
+      allPayments.forEach(p => {
+        const row = [
+          p.payId || "", p.mobile || "", p.userId || "", p.role || "",
+          p.planName || "", p.amount || 0, p.utr || "", p.status || "", p.createdAt || ""
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(row.join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "IFMIS_Admin_Payments_Report.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+  </script>
+</body>
+</html>
