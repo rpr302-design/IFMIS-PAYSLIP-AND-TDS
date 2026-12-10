@@ -36,6 +36,17 @@
       user-select: text !important;
     }
 
+    .upper-force {
+      text-transform: uppercase !important;
+    }
+
+    .wrap-text {
+      white-space: normal !important;
+      word-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
     body {
       margin: 0;
       font-family: Arial, Helvetica, sans-serif;
@@ -93,7 +104,7 @@
       gap: 6px;
     }
 
-    button, select, input[type="text"], input[type="number"], input[type="tel"], input[type="password"], input[type="file"] {
+    button, select, input[type="text"], input[type="number"], input[type="tel"], input[type="password"], input[type="file"], textarea {
       border-radius: 5px;
       font-size: 12px;
       font-family: inherit;
@@ -434,7 +445,6 @@
       overflow-x: auto;
     }
 
-    /* स्क्रीन पर वॉटरमार्क कभी नहीं दिखेगा — केवल बिना प्लान वाले प्रिंट में ही सक्रिय होगा */
     .repeat-watermark-layer {
       display: none !important;
       position: absolute;
@@ -488,7 +498,16 @@
       border-radius: 4px;
     }
 
-    .top-heading { text-align: center; font-weight: 700; font-size: 14px; margin-bottom: 2px; text-transform: uppercase; }
+    .top-heading {
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
     .sub-heading { text-align: center; font-weight: 700; font-size: 12px; margin-bottom: 8px; }
     .fy-bar { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 6px; }
 
@@ -496,10 +515,18 @@
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 10px;
+      table-layout: fixed;
     }
 
-    .meta-table td { border: 1px solid var(--border); padding: 4px 6px; font-size: 11px; }
-    .meta-label { font-weight: 700; background: #f8fafc; white-space: nowrap; }
+    .meta-table td {
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      font-size: 11px;
+      vertical-align: middle;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .meta-label { font-weight: 700; background: #f8fafc; white-space: normal; width: 13%; }
 
     .inline-input {
       width: 100%;
@@ -508,9 +535,35 @@
       padding: 2px 5px;
       font-size: 11px;
       background: #fffef7;
+      text-transform: uppercase;
     }
 
-    .pay-table th, .pay-table td { border: 1px solid #64748b; padding: 4px 5px; font-size: 10.5px; }
+    .inline-wrap-area {
+      width: 100%;
+      border: 1px dashed #94a3b8;
+      border-radius: 3px;
+      padding: 2px 5px;
+      font-size: 11px;
+      font-family: inherit;
+      background: #fffef7;
+      resize: none;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+      min-height: 22px;
+      display: block;
+      text-transform: uppercase;
+    }
+
+    .pay-table { table-layout: auto; }
+    .pay-table th, .pay-table td {
+      border: 1px solid #64748b;
+      padding: 4px 5px;
+      font-size: 10.5px;
+      word-break: break-word;
+    }
     .pay-table th { background: #e2e8f0; font-weight: 700; text-align: center; vertical-align: middle; }
     .col-num-row td { background: #f1f5f9; font-weight: 700; text-align: center; font-size: 9.5px; }
 
@@ -556,13 +609,17 @@
     .form-header-title { text-align: center; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; }
     .form-header-sub { text-align: center; font-size: 9.5px; margin-bottom: 6px; line-height: 1.3; }
 
-    .f-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; }
+    .f-table { width: 100%; border-collapse: collapse; margin-bottom: 5px; table-layout: fixed; }
     .f-table th, .f-table td {
       border: 1px solid #1e293b;
       padding: 3px 5px;
       font-size: 9px;
       line-height: 1.25;
       vertical-align: middle;
+      white-space: normal;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .f-table th { background: #e2e8f0; font-weight: 700; text-align: left; }
     .sec-banner { background: #dbeafe !important; font-weight: 700; text-align: center !important; font-size: 9.3px !important; }
@@ -596,7 +653,7 @@
       padding: 10px 0 22px;
     }
 
-    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap !important; }
     .center { text-align: center; }
     .bold { font-weight: 700; }
     .total-row td { font-weight: 700; background: #eef2ff; }
@@ -619,13 +676,14 @@
       }
       .doc-card:last-child { page-break-after: auto; }
       .portrait-sheet { width: 100%; max-width: 100%; }
-      .inline-input {
+      .inline-input, .inline-wrap-area {
         border: none !important;
         background: transparent !important;
         padding: 0 !important;
+        resize: none !important;
+        overflow: visible !important;
       }
 
-      /* प्लान न होने पर (और ₹10 पेमेंट न होने पर) प्रिंट में वॉटरमार्क और नीचे का क्रेडिट दिखेगा */
       body:not(.plan-active-no-wm):not(.no-watermark-mode) .repeat-watermark-layer {
         display: flex !important;
         opacity: 0.28 !important;
@@ -636,7 +694,6 @@
         font-weight: 900 !important;
       }
 
-      /* प्लान वाले यूज़र (या ₹10 पेमेंट के बाद) प्रिंट में वॉटरमार्क और नीचे का "Rehli Technical" क्रेडिट दोनों गायब रहेंगे */
       body.plan-active-no-wm .repeat-watermark-layer,
       body.no-watermark-mode .repeat-watermark-layer,
       body.plan-active-no-wm .print-bottom-credit,
@@ -749,17 +806,17 @@
 
         <div class="field-group">
           <label id="lblRegName">कर्मचारी / संचालक का पूरा नाम *</label>
-          <input type="text" id="regName" placeholder="पूरा नाम दर्ज करें" />
+          <input type="text" id="regName" class="upper-force" oninput="this.value = this.value.toUpperCase()" placeholder="पूरा नाम दर्ज करें" />
         </div>
 
         <div class="field-group">
           <label id="lblRegUserId">कर्मचारी कोड / यूनिक ID *</label>
-          <input type="text" id="regUserId" placeholder="Emp Code या Office/Citizen ID" />
+          <input type="text" id="regUserId" class="upper-force" oninput="this.value = this.value.toUpperCase()" placeholder="Emp Code या Office/Citizen ID" />
         </div>
 
         <div class="field-group">
           <label>स्थायी ऑफिस / संस्था का नाम</label>
-          <input type="text" id="regOfficeName" value="" placeholder="अपने ऑफिस का नाम दर्ज करें" />
+          <input type="text" id="regOfficeName" class="upper-force" oninput="this.value = this.value.toUpperCase()" value="" placeholder="अपने ऑफिस का नाम दर्ज करें" />
         </div>
 
         <div class="field-group">
@@ -821,11 +878,11 @@
         </div>
         <div class="field-group" style="margin-bottom:7px;">
           <label>रजिस्टर्ड नाम *</label>
-          <input type="text" id="fpName" placeholder="अपना रजिस्टर्ड नाम लिखें" />
+          <input type="text" id="fpName" class="upper-force" oninput="this.value = this.value.toUpperCase()" placeholder="अपना रजिस्टर्ड नाम लिखें" />
         </div>
         <div style="margin-bottom:8px;">
           <button type="button" class="btn-feb" style="padding:5px 9px;" onclick="showPasswordHintByMobile()">पासवर्ड हिंट (Hint) देखें</button>
-          <div id="fpHintDisplay" style="font-size:12px; font-weight:700; color:#0f294a; margin-top:4px;"></div>
+          <div id="fpHintDisplay" style="font-size:13px; font-weight:800; color:#0f294a; margin-top:5px; letter-spacing:1px;"></div>
         </div>
         <div class="field-group" style="margin-bottom:9px;">
           <label>नया पासवर्ड सेट करें *</label>
@@ -891,7 +948,7 @@
         <!-- STEP 2: 20 सेकंड पूरे होने पर खुलने वाला UTR इनपुट और सबमिट बटन -->
         <div id="utrSubmissionBox" class="hidden" style="margin-top:12px; text-align:left; background:#ffffff; border:1.5px solid #0d8a55; border-radius:8px; padding:10px;">
           <label class="bold" style="font-size:12px; color:#0f294a;">भुगतान के बाद 12-अंकों का नया UTR / Reference Number दर्ज करें *</label>
-          <input type="text" id="planUtrInput" placeholder="नया UTR नंबर यहाँ लिखें" style="width:100%; border:1px solid #64748b; padding:7px; margin-top:5px; font-weight:700;" />
+          <input type="text" id="planUtrInput" class="upper-force" oninput="this.value = this.value.toUpperCase()" placeholder="नया UTR नंबर यहाँ लिखें" style="width:100%; border:1px solid #64748b; padding:7px; margin-top:5px; font-weight:700;" />
 
           <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px;">
             <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closePlanModal()">रद्द करें</button>
@@ -984,7 +1041,7 @@
       <div class="flex-row" style="margin-bottom:8px;">
         <div class="controls-inline">
           <span class="bold" style="font-size:12px;">ऑफिस नाम (मैनुअल):</span>
-          <input type="text" id="topOfficeInput" value="" oninput="applyTopOfficeChange()" placeholder="अपने ऑफिस / संस्था का नाम लिखें..." style="width:295px; font-weight:700;" />
+          <input type="text" id="topOfficeInput" class="upper-force" value="" oninput="this.value = this.value.toUpperCase(); applyTopOfficeChange();" placeholder="अपने ऑफिस / संस्था का नाम लिखें..." style="width:295px; font-weight:700;" />
           <button class="btn-save" onclick="savePermanentOfficeName()">स्थायी सेव करें</button>
         </div>
 
@@ -1050,7 +1107,7 @@
         <input type="number" id="inpHraExempt" placeholder="HRA Exempt u/s 10(13A) (0)" style="width:165px;" oninput="syncForms()" />
         <input type="number" id="inpOtherIncome" placeholder="Other Income (0)" style="width:130px;" oninput="syncForms()" />
         <input type="number" id="inpFebTds" placeholder="Feb 2026 Balance TDS (0)" style="width:155px;" oninput="syncForms()" />
-        <input type="text" id="inpDdoOfficer" value="" placeholder="Certifying Officer Name (जैसे: DDO Name)" style="width:215px;" oninput="syncForms()" />
+        <input type="text" id="inpDdoOfficer" class="upper-force" value="" oninput="this.value = this.value.toUpperCase(); syncForms();" placeholder="Certifying Officer Name (जैसे: DDO Name)" style="width:225px;" />
       </div>
     </div>
 
@@ -1105,43 +1162,43 @@
           <table class="meta-table">
             <tr>
               <td class="meta-label">Employee Name</td>
-              <td><input type="text" class="inline-input" id="mEmpName" oninput="syncMetaInputs()" placeholder="Employee Name" /></td>
+              <td><textarea rows="1" class="inline-wrap-area upper-force" id="mEmpName" oninput="handleUpperWrapInput(this); syncMetaInputs();" placeholder="EMPLOYEE NAME"></textarea></td>
               <td class="meta-label">Office Name</td>
-              <td><input type="text" class="inline-input" id="mOfficeInput" oninput="syncOfficeFromSlip(this.value)" placeholder="Office Name" /></td>
+              <td><textarea rows="1" class="inline-wrap-area upper-force" id="mOfficeInput" oninput="handleUpperWrapInput(this); syncOfficeFromSlip(this.value);" placeholder="OFFICE NAME"></textarea></td>
               <td class="meta-label">DDO Code / TAN</td>
-              <td><input type="text" class="inline-input" id="mDdoCode" oninput="syncMetaInputs()" placeholder="DDO Code / TAN" /></td>
+              <td><input type="text" class="inline-input upper-force" id="mDdoCode" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" placeholder="DDO CODE / TAN" /></td>
             </tr>
             <tr>
               <td class="meta-label">Designation</td>
-              <td><input type="text" class="inline-input" id="mDesig" oninput="syncMetaInputs()" placeholder="Designation" /></td>
+              <td><textarea rows="1" class="inline-wrap-area upper-force" id="mDesig" oninput="handleUpperWrapInput(this); syncMetaInputs();" placeholder="DESIGNATION"></textarea></td>
               <td class="meta-label">DDO Name</td>
-              <td><input type="text" class="inline-input" id="mDdoName" oninput="syncMetaInputs()" placeholder="DDO Name" /></td>
+              <td><textarea rows="1" class="inline-wrap-area upper-force" id="mDdoName" oninput="handleUpperWrapInput(this); syncMetaInputs();" placeholder="DDO NAME"></textarea></td>
               <td class="meta-label">DDO PAN</td>
-              <td><input type="text" class="inline-input" id="mDdoPan" oninput="syncMetaInputs()" placeholder="DDO PAN" /></td>
+              <td><input type="text" class="inline-input upper-force" id="mDdoPan" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" placeholder="DDO PAN" /></td>
             </tr>
             <tr>
               <td class="meta-label">Unique ID</td>
-              <td><input type="text" class="inline-input" id="mUniqueId" oninput="syncMetaInputs()" placeholder="Unique ID" /></td>
+              <td><input type="text" class="inline-input upper-force" id="mUniqueId" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" placeholder="UNIQUE ID" /></td>
               <td class="meta-label">BANK AC NO</td>
-              <td><input type="text" class="inline-input" id="mBank" oninput="syncMetaInputs()" placeholder="Bank Account No." /></td>
+              <td><input type="text" class="inline-input upper-force" id="mBank" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" placeholder="BANK ACCOUNT NO." /></td>
               <td class="meta-label">Place / Treasury</td>
-              <td><input type="text" class="inline-input" id="mPlace" oninput="syncMetaInputs()" placeholder="Place / Treasury" /></td>
+              <td><textarea rows="1" class="inline-wrap-area upper-force" id="mPlace" oninput="handleUpperWrapInput(this); syncMetaInputs();" placeholder="PLACE / TREASURY"></textarea></td>
             </tr>
             <tr>
               <td class="meta-label">Treasury / Emp Code</td>
-              <td><input type="text" class="inline-input" id="mEmpCode" oninput="syncMetaInputs()" placeholder="Employee Code" /></td>
+              <td><input type="text" class="inline-input upper-force" id="mEmpCode" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" placeholder="EMPLOYEE CODE" /></td>
               <td class="meta-label">IFSC CODE</td>
-              <td><input type="text" class="inline-input" id="mIfsc" oninput="syncMetaInputs()" placeholder="IFSC CODE" /></td>
+              <td><input type="text" class="inline-input upper-force" id="mIfsc" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" placeholder="IFSC CODE" /></td>
               <td class="meta-label">PAN No.</td>
-              <td><input type="text" class="inline-input" id="mPan" oninput="syncMetaInputs()" placeholder="PAN No." /></td>
+              <td><input type="text" class="inline-input upper-force" id="mPan" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" placeholder="PAN NO." /></td>
             </tr>
             <tr>
               <td class="meta-label">CONTRIBUTION TYPES</td>
-              <td><input type="text" class="inline-input" id="mContrib" oninput="syncMetaInputs()" value="NPS" placeholder="NPS / GPF / DPF" /></td>
+              <td><input type="text" class="inline-input upper-force" id="mContrib" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" value="NPS" placeholder="NPS / GPF / DPF" /></td>
               <td class="meta-label">Status / Category</td>
-              <td><input type="text" class="inline-input" id="mCat" oninput="syncMetaInputs()" value="Normal Individual" placeholder="Category" /></td>
+              <td><input type="text" class="inline-input upper-force" id="mCat" oninput="this.value = this.value.toUpperCase(); syncMetaInputs();" value="NORMAL INDIVIDUAL" placeholder="CATEGORY" /></td>
               <td class="meta-label">MOBILE</td>
-              <td><input type="text" class="inline-input" id="mMobile" oninput="syncMetaInputs()" placeholder="Mobile No." /></td>
+              <td><input type="text" class="inline-input" id="mMobile" maxlength="10" oninput="syncMetaInputs()" placeholder="MOBILE NO." /></td>
             </tr>
           </table>
 
@@ -1233,8 +1290,8 @@
                   <th style="width:50%;">Name and designation of the Employee</th>
                 </tr>
                 <tr>
-                  <td id="f16Employer"></td>
-                  <td id="f16Employee"></td>
+                  <td id="f16Employer" class="wrap-text"></td>
+                  <td id="f16Employee" class="wrap-text"></td>
                 </tr>
               </table>
 
@@ -1287,7 +1344,7 @@
 
               <div class="ver-box">
                 <div class="bold" style="margin-bottom:2px;">VERIFICATION</div>
-                I, <span class="bold" id="f16VerOfficer">DDO / Certifying Officer</span>, working in the capacity of
+                I, <span class="bold" id="f16VerOfficer">DDO / CERTIFYING OFFICER</span>, working in the capacity of
                 <span class="bold" id="f16VerDesig">DDO</span>, do hereby certify that a sum of Rs.
                 <span class="bold" id="f16VerTax">0</span> has been deducted at source and paid to the credit of the Central Government.
                 I further certify that the information given above is true, complete and correct based on the books of account, documents and other available records.
@@ -1341,8 +1398,8 @@
                   <td style="width:50%;"><span class="bold">Assessment Year:</span> <span id="f12Ay"></span></td>
                 </tr>
                 <tr>
-                  <td><span class="bold">Name &amp; Designation of Employee:</span><br /><span id="f12EmpName"></span></td>
-                  <td>
+                  <td class="wrap-text"><span class="bold">Name &amp; Designation of Employee:</span><br /><span id="f12EmpName"></span></td>
+                  <td class="wrap-text">
                     <span class="bold">PAN No.:</span> <span class="bold" id="f12EmpPan"></span><br />
                     <span class="bold">Office / DDO:</span> <span id="f12Office"></span>
                   </td>
@@ -1378,11 +1435,11 @@
     <div class="software-footer">Created by Rehli Technical Roshan Prajapati</div>
   </div>
 
-  <!-- Firebase Firestore Integration (quiz-50de6) -->
+  <!-- Firebase Firestore Integration + IP Security Guard (quiz-50de6) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, query, where, serverTimestamp
+      getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, updateDoc, query, where, increment, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1408,6 +1465,139 @@
     const RECORDS_COL = "ifmis_payslip_records";
     const PAYMENTS_COL = "ifmis_payments";
     const UTRS_COL = "ifmis_used_utrs";
+    const IP_SECURITY_COL = "ifmis_ip_security";
+    const SYSTEM_CONFIG_DOC = "ifmis_system_config/global_policy";
+    const RECOVERY_LOGS_COL = "ifmis_recovery_logs";
+
+    function ipToDocId(ipStr) {
+      return String(ipStr || "unknown").trim().replace(/[^a-zA-Z0-9._-]/g, "_");
+    }
+
+    // प्रत्येक अक्षर के बाद स्टार (*) लगाने वाला फ़ंक्शन (हिन्दी मात्राओं सहित प्रत्येक वर्ण पर स्टार)
+    function formatHintWithStarAfterEveryChar(rawHint) {
+      const clean = String(rawHint || "").trim();
+      if (!clean) return "को*ई* हिं*ट* न*हीं*";
+      let chars = [];
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter("hi", { granularity: "grapheme" });
+        chars = Array.from(segmenter.segment(clean), s => s.segment);
+      } else {
+        chars = Array.from(clean);
+      }
+      return chars.map(ch => (ch === " " ? "  " : `${ch}*`)).join("");
+    }
+
+    async function detectClientIp() {
+      try {
+        const res = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) return String(data.ip).trim();
+        }
+      } catch (e) {}
+      try {
+        const res2 = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+        if (res2.ok) {
+          const data2 = await res2.json();
+          if (data2 && data2.ip) return String(data2.ip).trim();
+        }
+      } catch (e) {}
+      return "IP_UNAVAILABLE";
+    }
+
+    async function getIpPolicyConfig() {
+      try {
+        const snap = await getDoc(doc(db, SYSTEM_CONFIG_DOC));
+        if (snap.exists()) {
+          const d = snap.data();
+          return {
+            maxInvalidUtrAttempts: Math.max(1, Number(d.maxInvalidUtrAttempts || 3)),
+            autoBlockOnLimit: !!d.autoBlockOnLimit
+          };
+        }
+      } catch (e) {}
+      return { maxInvalidUtrAttempts: 3, autoBlockOnLimit: false };
+    }
+
+    async function checkIfCurrentIpBlocked() {
+      const ip = await detectClientIp();
+      const docId = ipToDocId(ip);
+      const snap = await getDoc(doc(db, IP_SECURITY_COL, docId));
+      const blocked = snap.exists() ? !!snap.data().blocked : false;
+      return { ip, blocked };
+    }
+
+    async function recordInvalidUtrAttempt(utrRaw, reasonText, mobileStr) {
+      const ip = await detectClientIp();
+      const docId = ipToDocId(ip);
+      const policy = await getIpPolicyConfig();
+      const ipRef = doc(db, IP_SECURITY_COL, docId);
+      const existing = await getDoc(ipRef);
+
+      const prevCount = existing.exists() ? Number(existing.data().invalidUtrCount || 0) : 0;
+      const nextCount = prevCount + 1;
+      const shouldBlock = policy.autoBlockOnLimit && nextCount >= policy.maxInvalidUtrAttempts;
+
+      await setDoc(ipRef, {
+        ip,
+        invalidUtrCount: increment(1),
+        lastInvalidUtr: String(utrRaw || "").trim().toUpperCase(),
+        lastReason: reasonText || "Invalid or duplicate UTR",
+        lastMobile: mobileStr || "Guest",
+        blocked: existing.exists() && existing.data().blocked ? true : shouldBlock,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+
+      const limitReached = nextCount >= policy.maxInvalidUtrAttempts;
+      return {
+        ip,
+        attemptCount: nextCount,
+        maxAttempts: policy.maxInvalidUtrAttempts,
+        limitReached,
+        autoBlocked: shouldBlock
+      };
+    }
+
+    async function validateAndReserveUtrWithIpGuard(utrRaw, metaInfo) {
+      const ipCheck = await checkIfCurrentIpBlocked();
+      if (ipCheck.blocked) {
+        throw new Error(`आपका IP (${ipCheck.ip}) एडमिन द्वारा ब्लॉक किया गया है। कृपया एडमिन से संपर्क करें।`);
+      }
+
+      const utrClean = String(utrRaw || "").replace(/\s+/g, "").toUpperCase();
+      if (!/^[A-Z0-9]{8,25}$/.test(utrClean)) {
+        const attemptInfo = await recordInvalidUtrAttempt(utrRaw, "Invalid UTR format", metaInfo?.mobile);
+        if (attemptInfo.limitReached) {
+          throw new Error(
+            `चेतावनी (IP: ${attemptInfo.ip}): आपने ${attemptInfo.attemptCount} बार गलत/अमान्य UTR दर्ज किया है (सीमा: ${attemptInfo.maxAttempts})। यह गतिविधि एडमिन पैनल में दर्ज कर दी गई है।`
+          );
+        }
+        throw new Error(`कृपया सही UTR नंबर (8 से 25 अंक/अक्षर) दर्ज करें। (गलत प्रयास: ${attemptInfo.attemptCount}/${attemptInfo.maxAttempts})`);
+      }
+
+      const utrRef = doc(db, UTRS_COL, utrClean);
+      const utrSnap = await getDoc(utrRef);
+      if (utrSnap.exists()) {
+        const attemptInfo = await recordInvalidUtrAttempt(utrClean, "Duplicate UTR number", metaInfo?.mobile);
+        if (attemptInfo.limitReached) {
+          throw new Error(
+            `चेतावनी (IP: ${attemptInfo.ip}): यह UTR पहले ही उपयोग हो चुका है। आपने ${attemptInfo.attemptCount} बार अमान्य प्रयास किया है (सीमा: ${attemptInfo.maxAttempts})।`
+          );
+        }
+        throw new Error(`UTR नंबर "${utrClean}" पहले ही उपयोग किया जा चुका है। (गलत प्रयास: ${attemptInfo.attemptCount}/${attemptInfo.maxAttempts})`);
+      }
+
+      await setDoc(utrRef, {
+        utr: utrClean,
+        usedByMobile: metaInfo?.mobile || "Guest",
+        ip: ipCheck.ip,
+        type: metaInfo?.type || "PLAN",
+        amount: metaInfo?.amount || 0,
+        usedAt: new Date().toISOString()
+      });
+
+      return { utrClean, ip: ipCheck.ip };
+    }
 
     window.activeUser = null;
     let ownerRecordsCache = [];
@@ -1431,9 +1621,9 @@
     window.registerNewUser = async function () {
       const role = document.getElementById("regRole").value;
       const mobile = (document.getElementById("regMobile").value || "").trim();
-      const name = (document.getElementById("regName").value || "").trim();
-      const userId = (document.getElementById("regUserId").value || "").trim();
-      const officeName = (document.getElementById("regOfficeName").value || "").trim();
+      const name = (document.getElementById("regName").value || "").trim().toUpperCase();
+      const userId = (document.getElementById("regUserId").value || "").trim().toUpperCase();
+      const officeName = (document.getElementById("regOfficeName").value || "").trim().toUpperCase();
       const password = (document.getElementById("regPassword").value || "").trim();
       const hint = (document.getElementById("regHint").value || "").trim();
 
@@ -1532,7 +1722,7 @@
           window.showOkMessage("पेमेंट रिजेक्ट (Rejected)", "आपका पिछला पेमेंट एडमिन द्वारा रिजेक्ट किया गया है। लाभ लेने के लिए कृपया फिर से प्लान लें।");
           window.openPlanModal("upgrade");
         } else {
-          window.showOkMessage("लॉगिन सफल", `स्वागत है ${userObj.name} (${userObj.role.toUpperCase()})`);
+          window.showOkMessage("लॉगिन सफल", `स्वागत है ${(userObj.name || "").toUpperCase()} (${userObj.role.toUpperCase()})`);
         }
       } catch (err) {
         window.hideRoundLoader();
@@ -1540,6 +1730,7 @@
       }
     };
 
+    // प्रत्येक अक्षर के बाद स्टार (*) लगा हुआ हिंट दिखाएँ (पूरा बिना स्टार वाला हिंट नहीं)
     window.showPasswordHintByMobile = async function () {
       const mobile = (document.getElementById("fpMobile").value || "").trim();
       const hintSpan = document.getElementById("fpHintDisplay");
@@ -1553,12 +1744,14 @@
         hintSpan.textContent = "यह मोबाइल नंबर रजिस्टर्ड नहीं है।";
         return;
       }
-      hintSpan.textContent = `Password Hint: "${snap.data().passwordHint || "कोई हिंट नहीं"}"`;
+      const starredHint = formatHintWithStarAfterEveryChar(snap.data().passwordHint);
+      hintSpan.textContent = `Password Hint: ${starredHint}`;
     };
 
     window.resetPasswordWithNameAndMobile = async function () {
       const mobile = (document.getElementById("fpMobile").value || "").trim();
-      const nameInput = (document.getElementById("fpName").value || "").trim().toLowerCase();
+      const rawName = (document.getElementById("fpName").value || "").trim().toUpperCase();
+      const nameInput = rawName.toLowerCase();
       const newPass = (document.getElementById("fpNewPassword").value || "").trim();
 
       if (!/^\d{10}$/.test(mobile) || !nameInput || !newPass) {
@@ -1569,15 +1762,25 @@
 
       window.showRoundLoader("पासवर्ड अपडेट हो रहा है...");
       try {
+        const clientIp = await detectClientIp();
         const snap = await getDoc(doc(db, USERS_COL, mobile));
         if (!snap.exists()) {
+          await addDoc(collection(db, RECOVERY_LOGS_COL), {
+            mobile, enteredName: rawName, ip: clientIp, matched: false, requestedAt: new Date().toISOString()
+          });
           window.hideRoundLoader();
           window.showOkMessage("त्रुटि", "इस मोबाइल नंबर से कोई खाता नहीं मिला।");
           return;
         }
         const u = snap.data();
         const savedName = (u.name || "").trim().toLowerCase();
-        if (!savedName.includes(nameInput) && !nameInput.includes(savedName)) {
+        const matched = !!savedName && (savedName.includes(nameInput) || nameInput.includes(savedName));
+
+        await addDoc(collection(db, RECOVERY_LOGS_COL), {
+          mobile, enteredName: rawName, ip: clientIp, matched, requestedAt: new Date().toISOString()
+        });
+
+        if (!matched) {
           window.hideRoundLoader();
           window.showOkMessage("नाम मेल नहीं खाया", "दर्ज किया गया नाम आपके रजिस्टर्ड नाम से मेल नहीं खाता।");
           return;
@@ -1589,7 +1792,7 @@
         await window.loadOwnerSessionRecords();
         window.hideRoundLoader();
         window.closeModal("loginModal");
-        window.showOkMessage("पासवर्ड बदला गया", `नया पासवर्ड सेव हो गया है और आप लॉगिन हो गए हैं (${u.name})।`);
+        window.showOkMessage("पासवर्ड बदला गया", `नया पासवर्ड सेव हो गया है और आप लॉगिन हो गए हैं (${(u.name || "").toUpperCase()})।`);
       } catch (err) {
         window.hideRoundLoader();
         window.showOkMessage("त्रुटि", err.message);
@@ -1598,13 +1801,14 @@
 
     function applyPermanentOfficeFromUser(u) {
       if (u && u.permanentOffice) {
-        document.getElementById("topOfficeInput").value = u.permanentOffice;
+        document.getElementById("topOfficeInput").value = String(u.permanentOffice).toUpperCase();
         window.applyTopOfficeChange();
       }
     }
 
     window.savePermanentOfficeName = async function () {
-      const newOffice = (document.getElementById("topOfficeInput").value || "").trim();
+      const newOffice = (document.getElementById("topOfficeInput").value || "").trim().toUpperCase();
+      document.getElementById("topOfficeInput").value = newOffice;
       if (!newOffice) {
         window.showOkMessage("त्रुटि", "कृपया ऑफिस का नाम दर्ज करें।");
         return;
@@ -1622,26 +1826,6 @@
       window.showOkMessage("स्थायी ऑफिस नाम सेव", `ऑफिस का नाम स्थायी रूप से सेव हो गया है:\n"${newOffice}"`);
     };
 
-    async function checkAndReserveUniqueUtr(utrRaw, metaInfo) {
-      const utrClean = utrRaw.replace(/\s+/g, "").toUpperCase();
-      if (!/^[A-Z0-9]{8,25}$/.test(utrClean)) {
-        throw new Error("कृपया सही UTR नंबर (8 से 25 अंक/अक्षर) दर्ज करें।");
-      }
-      const utrRef = doc(db, UTRS_COL, utrClean);
-      const utrSnap = await getDoc(utrRef);
-      if (utrSnap.exists()) {
-        throw new Error(`UTR नंबर "${utrClean}" पहले ही उपयोग किया जा चुका है। एक UTR नंबर दो बार सबमिट नहीं हो सकता।`);
-      }
-      await setDoc(utrRef, {
-        utr: utrClean,
-        usedByMobile: metaInfo.mobile || "Guest",
-        type: metaInfo.type,
-        amount: metaInfo.amount,
-        usedAt: new Date().toISOString()
-      });
-      return utrClean;
-    }
-
     window.submitSelectedPlanOrPrintUtr = async function () {
       const selPlan = window.selectedPlanConfig;
       if (!selPlan) {
@@ -1653,17 +1837,17 @@
         return;
       }
 
-      const utrInput = (document.getElementById("planUtrInput").value || "").trim();
+      const utrInput = (document.getElementById("planUtrInput").value || "").trim().toUpperCase();
 
-      // यदि ₹10 बिना रजिस्ट्रेशन सिंगल प्रिंट चुना है
       if (selPlan.isSinglePrint10) {
-        window.showRoundLoader("₹10 UTR नंबर जाँचा जा रहा है...");
+        window.showRoundLoader("IP व ₹10 UTR नंबर जाँचा जा रहा है...");
         try {
-          const verifiedUniqueUtr = await checkAndReserveUniqueUtr(utrInput, {
+          const verifiedRes = await validateAndReserveUtrWithIpGuard(utrInput, {
             mobile: window.activeUser ? window.activeUser.mobile : "Guest",
             type: "NO_WATERMARK_PRINT",
             amount: 10
           });
+          const verifiedUniqueUtr = verifiedRes.utrClean;
 
           const payId = `NOWM_${Date.now()}`;
           await setDoc(doc(db, PAYMENTS_COL, payId), {
@@ -1675,6 +1859,7 @@
             planName: "Single Print Without Watermark (No Registration)",
             amount: 10,
             utr: verifiedUniqueUtr,
+            ip: verifiedRes.ip,
             status: "Pending",
             createdAt: new Date().toISOString()
           });
@@ -1685,12 +1870,11 @@
           window.executeActualPrint(window.pendingPrintDocType || "payslip", true);
         } catch (err) {
           window.hideRoundLoader();
-          window.showOkMessage("UTR त्रुटि", err.message);
+          window.showOkMessage("UTR / IP सुरक्षा संदेश", err.message);
         }
         return;
       }
 
-      // वार्षिक प्लान के लिए लॉगिन आवश्यक है
       if (!window.activeUser) {
         window.closePlanModal();
         window.openRegisterModal();
@@ -1698,13 +1882,14 @@
         return;
       }
 
-      window.showRoundLoader("UTR नंबर जाँचा जा रहा है...");
+      window.showRoundLoader("IP व UTR नंबर जाँचा जा रहा है...");
       try {
-        const verifiedUniqueUtr = await checkAndReserveUniqueUtr(utrInput, {
+        const verifiedRes = await validateAndReserveUtrWithIpGuard(utrInput, {
           mobile: window.activeUser.mobile,
           type: "PLAN",
           amount: selPlan.price
         });
+        const verifiedUniqueUtr = verifiedRes.utrClean;
 
         const nextYear = new Date();
         nextYear.setFullYear(nextYear.getFullYear() + 1);
@@ -1722,6 +1907,7 @@
           amount: selPlan.price,
           maxEmployees: selPlan.limit,
           utr: verifiedUniqueUtr,
+          ip: verifiedRes.ip,
           status: "Pending",
           createdAt: new Date().toISOString()
         });
@@ -1751,7 +1937,7 @@
         }
       } catch (err) {
         window.hideRoundLoader();
-        window.showOkMessage("UTR त्रुटि", err.message);
+        window.showOkMessage("UTR / IP सुरक्षा संदेश", err.message);
       }
     };
 
@@ -1771,8 +1957,8 @@
       const m = window.currentPayload.meta;
       const activeFy = document.getElementById("sessionSelect").value;
       window.currentPayload.meta.fy = activeFy;
-      window.currentPayload.office = (document.getElementById("topOfficeInput").value || "").trim();
-      window.currentPayload.heading = (document.getElementById("lblHeading").textContent || "").trim();
+      window.currentPayload.office = (document.getElementById("topOfficeInput").value || "").trim().toUpperCase();
+      window.currentPayload.heading = (document.getElementById("lblHeading").textContent || "").trim().toUpperCase();
 
       const empIdentifier = u.role === "employee"
         ? u.mobile
@@ -1804,12 +1990,12 @@
           ownerRole: u.role,
           ownerMobile: u.mobile,
           session: activeFy,
-          empCode: (m.empCode || "").trim(),
-          uniqueId: (m.uniqueId || "").trim(),
-          empName: (m.empName || "").trim(),
+          empCode: (m.empCode || "").trim().toUpperCase(),
+          uniqueId: (m.uniqueId || "").trim().toUpperCase(),
+          empName: (m.empName || "").trim().toUpperCase(),
           mobile: (m.mobile || "").trim(),
-          pan: (m.pan || "").trim(),
-          ifsc: (m.ifsc || "").trim(),
+          pan: (m.pan || "").trim().toUpperCase(),
+          ifsc: (m.ifsc || "").trim().toUpperCase(),
           office: window.currentPayload.office,
           payload: window.currentPayload,
           updatedAt: serverTimestamp()
@@ -1857,7 +2043,7 @@
         ownerRecordsCache.forEach(rec => {
           const opt = document.createElement("option");
           opt.value = rec.docId;
-          opt.textContent = `${rec.empName || "Unnamed"} | Code: ${rec.empCode || "-"}`;
+          opt.textContent = `${(rec.empName || "UNNAMED").toUpperCase()} | Code: ${(rec.empCode || "-").toUpperCase()}`;
           dropdown.appendChild(opt);
         });
       } catch (e) {
@@ -1893,7 +2079,7 @@
         return;
       }
       window.renderAllDocuments(found.payload);
-      const foundMsg = `सत्र (${selSession}) से "${found.empName || found.empCode}" का पूरा डेटा लोड हो गया है।`;
+      const foundMsg = `सत्र (${selSession}) से "${(found.empName || found.empCode).toUpperCase()}" का पूरा डेटा लोड हो गया है।`;
       window.setStatus(foundMsg);
       window.showOkMessage("सर्च परिणाम (Search)", foundMsg);
     };
@@ -1908,7 +2094,7 @@
       const found = ownerRecordsCache.find(r => r.docId === docId);
       if (found) {
         window.renderAllDocuments(found.payload);
-        const msg = `सत्र (${found.session}) से "${found.empName || found.empCode}" का पूरा डेटा लोड हो गया है।`;
+        const msg = `सत्र (${found.session}) से "${(found.empName || found.empCode).toUpperCase()}" का पूरा डेटा लोड हो गया है।`;
         window.setStatus(msg);
         window.showOkMessage("डेटा लोड", msg);
       }
@@ -1917,7 +2103,7 @@
     window.addEventListener("DOMContentLoaded", async () => {
       const savedOffice = localStorage.getItem("ifmis_perm_office");
       if (savedOffice) {
-        document.getElementById("topOfficeInput").value = savedOffice;
+        document.getElementById("topOfficeInput").value = savedOffice.toUpperCase();
         window.applyTopOfficeChange();
       }
 
@@ -1953,7 +2139,7 @@
     });
   </script>
 
-  <!-- Session-wise Tax Rules + Smart Print + 20s Timer + Full Meta Sync -->
+  <!-- Session-wise Tax Rules + Smart Print + 20s Timer + Uppercase & Auto-Wrap Sync -->
   <script>
     const TAX_RULES_BY_FY = {
       "2024-2025": {
@@ -2042,6 +2228,31 @@
       };
     }
 
+    // ऑटो-रैप + बड़े अक्षर (UPPERCASE) + ऑटो-हाइट फ़ंक्शन
+    window.handleUpperWrapInput = function (el) {
+      if (!el) return;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const upperVal = el.value.toUpperCase();
+      if (el.value !== upperVal) {
+        el.value = upperVal;
+        if (typeof start === "number" && typeof end === "number") {
+          el.setSelectionRange(start, end);
+        }
+      }
+      autoResizeWrapArea(el);
+    };
+
+    function autoResizeWrapArea(el) {
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = Math.max(20, el.scrollHeight) + "px";
+    }
+
+    function resizeAllWrapAreas() {
+      document.querySelectorAll(".inline-wrap-area").forEach(el => autoResizeWrapArea(el));
+    }
+
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && ["c", "x", "u", "s", "a"].includes(e.key.toLowerCase())) {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
@@ -2054,7 +2265,6 @@
       if (tag !== "input" && tag !== "textarea") e.preventDefault();
     });
 
-    // डिफ़ॉल्ट रूप से कोई ऑफिस नाम नहीं रखा गया है
     window.currentPayload = {
       heading: "ANNUAL PAY SLIP",
       office: "",
@@ -2070,7 +2280,7 @@
         designation: "",
         gpfPran: "",
         contribType: "NPS",
-        category: "Normal Individual",
+        category: "NORMAL INDIVIDUAL",
         bankAcc: "",
         ifsc: "",
         pan: "",
@@ -2154,7 +2364,7 @@
       }
 
       btnLogout.style.display = "inline-block";
-      lblName.textContent = `${u.name} (${u.role.toUpperCase()} | Mob: ${u.mobile})`;
+      lblName.textContent = `${(u.name || "").toUpperCase()} (${u.role.toUpperCase()} | Mob: ${u.mobile})`;
       lblPlan.textContent = window.hasValidActivePlan() ? `${u.planName} (Valid till ${u.planExpiry})` : "Free Account (No Active Plan)";
       window.updateEmployeeCountBadge(0);
 
@@ -2330,7 +2540,6 @@
         }
       ];
 
-      // यदि ऑफिस या सिटिजन यूज़र 100/200 अपग्रेड देखना चाहे तो अतिरिक्त कार्ड भी दिखाएँ
       if (window.activeUser && (window.activeUser.role === "citizen" || window.activeUser.role === "office")) {
         allPlans.push(
           {
@@ -2399,7 +2608,6 @@
       start20SecondQrTimer();
     };
 
-    // प्रिंट से पहले सभी जरूरी फ़ील्ड की जाँच
     function getMissingRequiredFields() {
       window.syncMetaInputs();
       const m = window.currentPayload.meta || {};
@@ -2441,10 +2649,8 @@
 
     function continuePrintFlowAfterValidation() {
       if (window.hasValidActivePlan()) {
-        // प्लान सक्रिय होने पर सीधे बिना वॉटरमार्क व बिना क्रेडिट प्रिंट
         window.executeActualPrint(window.pendingPrintDocType, true);
       } else {
-        // बिना प्लान वाले यूज़र को सभी प्लान, ₹10 विकल्प व वॉटरमार्क प्रिंट का विकल्प दिखाएँ
         window.openPlanModal("print");
       }
     }
@@ -2455,6 +2661,7 @@
     };
 
     window.executeActualPrint = function (docType, withoutWatermark) {
+      resizeAllWrapAreas();
       document.body.classList.remove("no-watermark-mode");
       if (withoutWatermark) {
         document.body.classList.add("no-watermark-mode");
@@ -2619,6 +2826,7 @@
         document.getElementById("tab12c").classList.add("active");
         cPay.classList.add("hidden"); c16.classList.add("hidden"); c12c.classList.remove("hidden");
       }
+      resizeAllWrapAreas();
     }
 
     function updateScale(val) {
@@ -2627,58 +2835,70 @@
       document.querySelectorAll(".scalable-doc").forEach(el => { el.style.zoom = sc / 100; });
     }
 
-    // मैनुअल ऑफिस नाम बदलते ही सबसे ऊपर की हेडिंग और पेस्लिप का ऑफिस बॉक्स दोनों तुरंत अपडेट होंगे
+    // मैनुअल ऑफिस नाम छोटे या बड़े अक्षरों में लिखने पर केवल बड़े अक्षरों (UPPERCASE) में ही लिखा जाएगा
     window.applyTopOfficeChange = function () {
-      const val = (document.getElementById("topOfficeInput").value || "").trim();
-      window.currentPayload.office = val;
-      window.currentPayload.heading = val ? val.toUpperCase() : "ANNUAL PAY SLIP";
+      const topEl = document.getElementById("topOfficeInput");
+      const upperVal = (topEl.value || "").toUpperCase();
+      if (topEl.value !== upperVal) topEl.value = upperVal;
+
+      const cleanVal = upperVal.trim();
+      window.currentPayload.office = cleanVal;
+      window.currentPayload.heading = cleanVal || "ANNUAL PAY SLIP";
       document.getElementById("lblHeading").textContent = window.currentPayload.heading;
+
       const slipOfficeEl = document.getElementById("mOfficeInput");
-      if (slipOfficeEl && slipOfficeEl.value !== val) {
-        slipOfficeEl.value = val;
+      if (slipOfficeEl) {
+        if (slipOfficeEl.value !== upperVal) slipOfficeEl.value = upperVal;
+        autoResizeWrapArea(slipOfficeEl);
       }
       syncForms();
     };
 
     window.syncOfficeFromSlip = function (val) {
-      const cleanVal = (val || "").trim();
-      document.getElementById("topOfficeInput").value = val;
+      const upperVal = (val || "").toUpperCase();
+      const slipOfficeEl = document.getElementById("mOfficeInput");
+      if (slipOfficeEl && slipOfficeEl.value !== upperVal) slipOfficeEl.value = upperVal;
+      autoResizeWrapArea(slipOfficeEl);
+
+      const topEl = document.getElementById("topOfficeInput");
+      if (topEl && topEl.value !== upperVal) topEl.value = upperVal;
+
+      const cleanVal = upperVal.trim();
       window.currentPayload.office = cleanVal;
-      window.currentPayload.heading = cleanVal ? cleanVal.toUpperCase() : "ANNUAL PAY SLIP";
+      window.currentPayload.heading = cleanVal || "ANNUAL PAY SLIP";
       document.getElementById("lblHeading").textContent = window.currentPayload.heading;
       syncForms();
     };
 
-    // कर्मचारी की सभी जानकारियाँ (Mobile, IFSC, PAN, DDO, Bank, Place आदि) एक साथ सिंक
+    // कर्मचारी की सभी जानकारियाँ बड़े अक्षरों में सिंक करें
     window.syncMetaInputs = function () {
       window.currentPayload.meta = window.currentPayload.meta || {};
       const m = window.currentPayload.meta;
 
-      m.empName = document.getElementById("mEmpName").value || "";
-      m.designation = document.getElementById("mDesig").value || "";
-      m.uniqueId = document.getElementById("mUniqueId").value || "";
-      m.empCode = document.getElementById("mEmpCode").value || "";
-      m.ddoCode = document.getElementById("mDdoCode").value || "";
-      m.ddoName = document.getElementById("mDdoName").value || "";
-      m.ddoPan = document.getElementById("mDdoPan").value || "";
-      m.bankAcc = document.getElementById("mBank").value || "";
-      m.treasury = document.getElementById("mPlace").value || "";
-      m.ifsc = document.getElementById("mIfsc").value || "";
-      m.pan = document.getElementById("mPan").value || "";
-      m.contribType = document.getElementById("mContrib").value || "";
-      m.category = document.getElementById("mCat").value || "";
-      m.mobile = document.getElementById("mMobile").value || "";
+      m.empName = (document.getElementById("mEmpName").value || "").toUpperCase();
+      m.designation = (document.getElementById("mDesig").value || "").toUpperCase();
+      m.uniqueId = (document.getElementById("mUniqueId").value || "").toUpperCase();
+      m.empCode = (document.getElementById("mEmpCode").value || "").toUpperCase();
+      m.ddoCode = (document.getElementById("mDdoCode").value || "").toUpperCase();
+      m.ddoName = (document.getElementById("mDdoName").value || "").toUpperCase();
+      m.ddoPan = (document.getElementById("mDdoPan").value || "").toUpperCase();
+      m.bankAcc = (document.getElementById("mBank").value || "").toUpperCase();
+      m.treasury = (document.getElementById("mPlace").value || "").toUpperCase();
+      m.ifsc = (document.getElementById("mIfsc").value || "").toUpperCase();
+      m.pan = (document.getElementById("mPan").value || "").toUpperCase();
+      m.contribType = (document.getElementById("mContrib").value || "").toUpperCase();
+      m.category = (document.getElementById("mCat").value || "").toUpperCase();
+      m.mobile = (document.getElementById("mMobile").value || "").trim();
 
-      window.currentPayload.office = (document.getElementById("topOfficeInput").value || "").trim();
-      window.currentPayload.heading = window.currentPayload.office
-        ? window.currentPayload.office.toUpperCase()
-        : "ANNUAL PAY SLIP";
+      const officeUpper = (document.getElementById("topOfficeInput").value || "").trim().toUpperCase();
+      window.currentPayload.office = officeUpper;
+      window.currentPayload.heading = officeUpper || "ANNUAL PAY SLIP";
 
       window.currentPayload.extra = {
         hraExempt: Math.max(0, Number(document.getElementById("inpHraExempt").value || 0)),
         otherIncome: Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0)),
         febBalanceTds: Math.max(0, Number(document.getElementById("inpFebTds").value || 0)),
-        certifyingOfficer: document.getElementById("inpDdoOfficer").value || ""
+        certifyingOfficer: (document.getElementById("inpDdoOfficer").value || "").toUpperCase()
       };
 
       syncForms();
@@ -2797,7 +3017,7 @@
     }
 
     function extractMetaInfo(text) {
-      const grab = (p) => { const m = text.match(p); return m ? m[1].trim() : ""; };
+      const grab = (p) => { const m = text.match(p); return m ? m[1].trim().toUpperCase() : ""; };
       const fy = grab(/Report For Financial Year\s*:\s*([^\n\r]+)/i) || document.getElementById("sessionSelect").value || "2025-2026";
       const { fy: matchedFy, rule } = getTaxRuleForFy(fy);
       const gpfPranVal = grab(/GPF\/DPF\/PRAN A\/c No\.\s*:\s*([^\n\r]+)/i);
@@ -2805,19 +3025,19 @@
       return {
         ddoCode: grab(/DDO Code\s*:\s*([^\n\r]+)/i) || "",
         ddoName: grab(/DDO Name\s*:\s*([^\n\r]+)/i) || "",
-        ddoPan: document.getElementById("mDdoPan").value || "",
+        ddoPan: (document.getElementById("mDdoPan").value || "").toUpperCase(),
         treasury: grab(/Treasury Location\s*:\s*([^\n\r]+)/i) || "",
         empName: grab(/Employee Name\s*:\s*([^\n\r]+)/i),
         empCode: grab(/Employee Code\s*:\s*([^\n\r]+)/i),
-        uniqueId: document.getElementById("mUniqueId").value || "",
+        uniqueId: (document.getElementById("mUniqueId").value || "").toUpperCase(),
         designation: grab(/Designation\s*:\s*([^\n\r]+)/i),
         gpfPran: gpfPranVal,
-        contribType: gpfPranVal ? `GPF / PRAN (${gpfPranVal})` : (document.getElementById("mContrib").value || "NPS"),
-        category: document.getElementById("mCat").value || "Normal Individual",
+        contribType: gpfPranVal ? `GPF / PRAN (${gpfPranVal})` : (document.getElementById("mContrib").value || "NPS").toUpperCase(),
+        category: (document.getElementById("mCat").value || "NORMAL INDIVIDUAL").toUpperCase(),
         bankAcc: grab(/Bank A\/c No\.\s*:\s*([^\n\r]+)/i),
-        ifsc: document.getElementById("mIfsc").value || "",
-        pan: document.getElementById("mPan").value || "",
-        mobile: document.getElementById("mMobile").value || "",
+        ifsc: (document.getElementById("mIfsc").value || "").toUpperCase(),
+        pan: (document.getElementById("mPan").value || "").toUpperCase(),
+        mobile: (document.getElementById("mMobile").value || "").trim(),
         fy: matchedFy,
         ay: rule.ay
       };
@@ -2996,10 +3216,10 @@
         billRows.push(parseBillRow(row, colMap));
       }
 
-      const currentOffice = (document.getElementById("topOfficeInput").value || "").trim();
+      const currentOffice = (document.getElementById("topOfficeInput").value || "").trim().toUpperCase();
 
       return {
-        heading: currentOffice ? currentOffice.toUpperCase() : "ANNUAL PAY SLIP",
+        heading: currentOffice || "ANNUAL PAY SLIP",
         office: currentOffice,
         employerLine: "",
         meta,
@@ -3007,7 +3227,7 @@
           hraExempt: Math.max(0, Number(document.getElementById("inpHraExempt").value || 0)),
           otherIncome: Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0)),
           febBalanceTds: Math.max(0, Number(document.getElementById("inpFebTds").value || 0)),
-          certifyingOfficer: document.getElementById("inpDdoOfficer").value || meta.ddoName || ""
+          certifyingOfficer: (document.getElementById("inpDdoOfficer").value || meta.ddoName || "").toUpperCase()
         },
         rows: billRows
       };
@@ -3168,41 +3388,42 @@
       m.ay = rule.ay;
 
       const rows = Array.isArray(data.rows) ? data.rows : [];
-      const officeVal = (data.office !== undefined && data.office !== null)
+      const officeVal = ((data.office !== undefined && data.office !== null)
         ? data.office
-        : (document.getElementById("topOfficeInput").value || "");
+        : (document.getElementById("topOfficeInput").value || "")).toUpperCase();
 
       document.getElementById("topOfficeInput").value = officeVal;
       document.getElementById("mOfficeInput").value = officeVal;
-      document.getElementById("lblHeading").textContent = officeVal ? officeVal.toUpperCase() : "ANNUAL PAY SLIP";
+      document.getElementById("lblHeading").textContent = officeVal || "ANNUAL PAY SLIP";
       document.getElementById("lblSubHeading").textContent = `Annual Pay Details For Financial Year ${m.fy}`;
       document.getElementById("lblFy").textContent = m.fy;
       document.getElementById("lblAy").textContent = m.ay;
 
-      // सभी कर्मचारी व DDO इनपुट बॉक्स को पूरी तरह री-पॉप्युलेट करें
-      document.getElementById("mEmpName").value = m.empName || "";
-      document.getElementById("mDdoCode").value = m.ddoCode || "";
-      document.getElementById("mDesig").value = m.designation || "";
-      document.getElementById("mDdoName").value = m.ddoName || "";
-      document.getElementById("mDdoPan").value = m.ddoPan || "";
-      document.getElementById("mUniqueId").value = m.uniqueId || "";
-      document.getElementById("mBank").value = m.bankAcc || "";
-      document.getElementById("mPlace").value = m.treasury || "";
-      document.getElementById("mEmpCode").value = m.empCode || "";
-      document.getElementById("mIfsc").value = m.ifsc || "";
-      document.getElementById("mPan").value = m.pan || "";
-      document.getElementById("mContrib").value = m.contribType || (m.gpfPran ? `GPF / PRAN (${m.gpfPran})` : "NPS");
-      document.getElementById("mCat").value = m.category || "Normal Individual";
+      // सभी कर्मचारी व DDO इनपुट बॉक्स को केवल बड़े अक्षरों (UPPERCASE) में री-पॉप्युलेट करें
+      document.getElementById("mEmpName").value = (m.empName || "").toUpperCase();
+      document.getElementById("mDdoCode").value = (m.ddoCode || "").toUpperCase();
+      document.getElementById("mDesig").value = (m.designation || "").toUpperCase();
+      document.getElementById("mDdoName").value = (m.ddoName || "").toUpperCase();
+      document.getElementById("mDdoPan").value = (m.ddoPan || "").toUpperCase();
+      document.getElementById("mUniqueId").value = (m.uniqueId || "").toUpperCase();
+      document.getElementById("mBank").value = (m.bankAcc || "").toUpperCase();
+      document.getElementById("mPlace").value = (m.treasury || "").toUpperCase();
+      document.getElementById("mEmpCode").value = (m.empCode || "").toUpperCase();
+      document.getElementById("mIfsc").value = (m.ifsc || "").toUpperCase();
+      document.getElementById("mPan").value = (m.pan || "").toUpperCase();
+      document.getElementById("mContrib").value = (m.contribType || (m.gpfPran ? `GPF / PRAN (${m.gpfPran})` : "NPS")).toUpperCase();
+      document.getElementById("mCat").value = (m.category || "NORMAL INDIVIDUAL").toUpperCase();
       document.getElementById("mMobile").value = m.mobile || "";
 
       if (ex.hraExempt !== undefined) document.getElementById("inpHraExempt").value = ex.hraExempt || "";
       if (ex.otherIncome !== undefined) document.getElementById("inpOtherIncome").value = ex.otherIncome || "";
       if (ex.febBalanceTds !== undefined) document.getElementById("inpFebTds").value = ex.febBalanceTds || "";
-      if (ex.certifyingOfficer) document.getElementById("inpDdoOfficer").value = ex.certifyingOfficer;
+      if (ex.certifyingOfficer) document.getElementById("inpDdoOfficer").value = String(ex.certifyingOfficer).toUpperCase();
       else if (m.ddoName && !document.getElementById("inpDdoOfficer").value) {
-        document.getElementById("inpDdoOfficer").value = m.ddoName;
+        document.getElementById("inpDdoOfficer").value = String(m.ddoName).toUpperCase();
       }
 
+      resizeAllWrapAreas();
       checkFebruarySalaryStatus(rows);
 
       const keys = [
@@ -3314,16 +3535,19 @@
       const fyStr = m.fy || document.getElementById("sessionSelect").value || "2025-2026";
       const { fy: matchedFy, rule } = getTaxRuleForFy(fyStr);
 
-      const empPan = (document.getElementById("mPan").value || m.pan || "").trim();
-      const ddoPan = (document.getElementById("mDdoPan").value || m.ddoPan || "").trim();
-      const ddoCodeVal = (document.getElementById("mDdoCode").value || m.ddoCode || "").trim();
-      const ddoNameVal = (document.getElementById("mDdoName").value || m.ddoName || "").trim();
-      const placeVal = (document.getElementById("mPlace").value || m.treasury || "").trim();
-      const officeName = (document.getElementById("topOfficeInput").value || data.office || "").trim();
+      const empPan = (document.getElementById("mPan").value || m.pan || "").trim().toUpperCase();
+      const ddoPan = (document.getElementById("mDdoPan").value || m.ddoPan || "").trim().toUpperCase();
+      const ddoCodeVal = (document.getElementById("mDdoCode").value || m.ddoCode || "").trim().toUpperCase();
+      const ddoNameVal = (document.getElementById("mDdoName").value || m.ddoName || "").trim().toUpperCase();
+      const placeVal = (document.getElementById("mPlace").value || m.treasury || "").trim().toUpperCase();
+      const officeName = (document.getElementById("topOfficeInput").value || data.office || "").trim().toUpperCase();
+      const empNameUpper = (document.getElementById("mEmpName").value || m.empName || "").trim().toUpperCase();
+      const desigUpper = (document.getElementById("mDesig").value || m.designation || "").trim().toUpperCase();
+      const empCodeUpper = (document.getElementById("mEmpCode").value || m.empCode || "").trim().toUpperCase();
       const hraExempt = Math.max(0, Number(document.getElementById("inpHraExempt").value || 0));
       const otherIncome = Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0));
       const febBalanceTds = Math.max(0, Number(document.getElementById("inpFebTds").value || 0));
-      const officerText = (document.getElementById("inpDdoOfficer").value || ddoNameVal || "DDO").trim();
+      const officerText = (document.getElementById("inpDdoOfficer").value || ddoNameVal || "DDO").trim().toUpperCase();
 
       const grossSalary = Math.round(totals.grossSalary || 0);
       const balanceAfterHra = Math.max(0, grossSalary - hraExempt);
@@ -3343,7 +3567,7 @@
       document.getElementById("f16Employer").innerHTML =
         `<b>${officeName || "-"}</b><br/>DDO: ${ddoNameVal || "-"} | Treasury / Place: ${placeVal || "-"}`;
       document.getElementById("f16Employee").innerHTML =
-        `<b>${m.empName || "-"}</b> (${m.designation || "-"})<br/>Office: ${officeName || "-"}<br/>Treasury / Emp Code: ${m.empCode || "-"}`;
+        `<b>${empNameUpper || "-"}</b> (${desigUpper || "-"})<br/>Office: ${officeName || "-"}<br/>Treasury / Emp Code: ${empCodeUpper || "-"}`;
       document.getElementById("f16DedPan").textContent = ddoPan || "-";
       document.getElementById("f16DedTan").textContent = ddoCodeVal || "-";
       document.getElementById("f16EmpPan").textContent = empPan || "-";
@@ -3394,10 +3618,10 @@
 
       document.getElementById("f12Fy").textContent = matchedFy;
       document.getElementById("f12Ay").textContent = rule.ay;
-      document.getElementById("f12EmpName").textContent = `${m.empName || ""} — ${m.designation || ""}`;
+      document.getElementById("f12EmpName").textContent = `${empNameUpper || ""} — ${desigUpper || ""}`;
       document.getElementById("f12EmpPan").textContent = empPan || "-";
       document.getElementById("f12Office").textContent = `${officeName || "-"} (${ddoNameVal || "-"})`;
-      document.getElementById("f12SigEmp").textContent = m.empName || "";
+      document.getElementById("f12SigEmp").textContent = empNameUpper || "";
 
       const regularSalarySum = Math.round(totals.basicPay + totals.gradePay + totals.da + totals.ca + totals.cca + totals.hra + totals.interimRelief);
       const arrearsOtherSum = Math.round(totals.otherPayment);
