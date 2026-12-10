@@ -1636,7 +1636,7 @@
         return;
       }
       if (!db) {
-        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है। कृपया इंटरनेट जाँचें।");
+        window.showOkMessage("त्रुटि", "cloud कनेक्ट नहीं है। कृपया इंटरनेट जाँचें।");
         return;
       }
 
@@ -1682,7 +1682,7 @@
         return;
       }
       if (!db) {
-        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है।");
+        window.showOkMessage("त्रुटि", "cloud कनेक्ट नहीं है।");
         return;
       }
 
@@ -1833,7 +1833,7 @@
         return;
       }
       if (!db) {
-        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है।");
+        window.showOkMessage("त्रुटि", "cloud कनेक्ट नहीं है।");
         return;
       }
 
@@ -1948,7 +1948,7 @@
         return;
       }
       if (!db) {
-        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है।");
+        window.showOkMessage("त्रुटि", "cloud कनेक्ट नहीं है।");
         return;
       }
 
@@ -1982,7 +1982,7 @@
         }
       }
 
-      window.showRoundLoader(isUpdateMode ? "Firebase में पूरी जानकारी अपडेट हो रही है..." : "Firebase में पूरी जानकारी सेव हो रही है...");
+      window.showRoundLoader(isUpdateMode ? "cloud में पूरी जानकारी अपडेट हो रही है..." : "cloud में पूरी जानकारी सेव हो रही है...");
       try {
         await setDoc(doc(db, RECORDS_COL, docId), {
           docId,
@@ -2010,7 +2010,7 @@
         window.showOkMessage(isUpdateMode ? "डेटा अपडेट (Update)" : "डेटा सेव (Save)", msgText);
       } catch (err) {
         window.hideRoundLoader();
-        window.showOkMessage("Firebase त्रुटि", err.message);
+        window.showOkMessage("cloud error", err.message);
       }
     };
 
