@@ -174,7 +174,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.62);
       z-index: 600;
       display: none;
       align-items: center;
@@ -186,7 +186,7 @@
     .modal-card {
       background: #ffffff;
       border-radius: 10px;
-      max-width: 580px;
+      max-width: 680px;
       width: 100%;
       padding: 16px 18px;
       box-shadow: 0 14px 32px rgba(0,0,0,0.28);
@@ -198,7 +198,7 @@
     .ok-dialog-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       z-index: 1200;
       display: none;
       align-items: center;
@@ -208,7 +208,7 @@
 
     .ok-dialog-box {
       background: #ffffff;
-      max-width: 420px;
+      max-width: 450px;
       width: 100%;
       border-radius: 10px;
       padding: 18px;
@@ -238,8 +238,8 @@
 
     .plan-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 9px;
       margin: 10px 0;
     }
 
@@ -250,11 +250,33 @@
       cursor: pointer;
       background: #f8fafc;
       transition: all 0.15s;
+      text-align: left;
     }
 
     .plan-box.selected {
       border-color: #0d8a55;
       background: #ecfdf5;
+      box-shadow: 0 3px 10px rgba(13, 138, 85, 0.16);
+    }
+
+    .plan-feature-list {
+      margin: 6px 0 0 15px;
+      padding: 0;
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .timer-pill {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin-top: 10px;
     }
 
     .round-loader-backdrop {
@@ -412,18 +434,18 @@
       overflow-x: auto;
     }
 
-    /* पूरे पेज पर बार-बार दिखने वाला डार्क वॉटरमार्क (प्लान लेने के बाद बंद) */
+    /* स्क्रीन पर वॉटरमार्क कभी नहीं दिखेगा — केवल बिना प्लान वाले प्रिंट में ही सक्रिय होगा */
     .repeat-watermark-layer {
+      display: none !important;
       position: absolute;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       z-index: 6;
-      display: flex;
       flex-wrap: wrap;
       align-content: space-around;
       justify-content: space-around;
-      opacity: 0.24;
+      opacity: 0.25;
       user-select: none;
     }
 
@@ -435,11 +457,6 @@
       letter-spacing: 2px;
       padding: 16px 24px;
       white-space: nowrap;
-    }
-
-    body.plan-active-no-wm .repeat-watermark-layer,
-    body.no-watermark-mode .repeat-watermark-layer {
-      display: none !important;
     }
 
     .doc-inner { position: relative; z-index: 2; }
@@ -471,7 +488,7 @@
       border-radius: 4px;
     }
 
-    .top-heading { text-align: center; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+    .top-heading { text-align: center; font-weight: 700; font-size: 14px; margin-bottom: 2px; text-transform: uppercase; }
     .sub-heading { text-align: center; font-weight: 700; font-size: 12px; margin-bottom: 8px; }
     .fy-bar { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 6px; }
 
@@ -508,6 +525,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .feb-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin: 8px 0;
+    }
+
+    .feb-manual-box {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
     }
 
     .form-box {
@@ -588,7 +625,7 @@
         padding: 0 !important;
       }
 
-      /* प्लान न होने पर पूरे पेज पर डार्क वॉटरमार्क बार-बार प्रिंट होगा */
+      /* प्लान न होने पर (और ₹10 पेमेंट न होने पर) प्रिंट में वॉटरमार्क और नीचे का क्रेडिट दिखेगा */
       body:not(.plan-active-no-wm):not(.no-watermark-mode) .repeat-watermark-layer {
         display: flex !important;
         opacity: 0.28 !important;
@@ -599,9 +636,11 @@
         font-weight: 900 !important;
       }
 
-      /* प्लान सक्रिय होने या ₹10 पेमेंट के बाद प्रिंट में कोई वॉटरमार्क नहीं आएगा */
+      /* प्लान वाले यूज़र (या ₹10 पेमेंट के बाद) प्रिंट में वॉटरमार्क और नीचे का "Rehli Technical" क्रेडिट दोनों गायब रहेंगे */
       body.plan-active-no-wm .repeat-watermark-layer,
-      body.no-watermark-mode .repeat-watermark-layer {
+      body.no-watermark-mode .repeat-watermark-layer,
+      body.plan-active-no-wm .print-bottom-credit,
+      body.no-watermark-mode .print-bottom-credit {
         display: none !important;
       }
     }
@@ -622,12 +661,32 @@
     </div>
   </div>
 
-  <!-- स्पष्ट संदेश + OK बटन डायलॉग (Save / Update / Search के लिए) -->
+  <!-- स्पष्ट संदेश + OK बटन डायलॉग -->
   <div class="ok-dialog-backdrop" id="okMessageDialog">
     <div class="ok-dialog-box">
       <div class="bold" id="okDialogTitle" style="font-size:15px; color:#0f294a; margin-bottom:6px;">सूचना</div>
-      <div id="okDialogBody" style="font-size:13px; color:#1e293b; line-height:1.4; margin-bottom:14px;"></div>
+      <div id="okDialogBody" style="font-size:13px; color:#1e293b; line-height:1.45; margin-bottom:14px; white-space:pre-line;"></div>
       <button class="btn-save" style="padding:7px 22px;" onclick="closeOkDialog()">OK</button>
+    </div>
+  </div>
+
+  <!-- प्रिंट से पहले खाली फ़ील्ड चेतावनी डायलॉग -->
+  <div class="ok-dialog-backdrop" id="missingPrintConfirmDialog">
+    <div class="ok-dialog-box" style="max-width:480px; border-top-color:#f59e0b; text-align:left;">
+      <div class="bold" style="font-size:15px; color:#92400e; margin-bottom:6px;">
+        ⚠️ कुछ जरूरी जानकारी अभी भरी नहीं गई है
+      </div>
+      <div style="font-size:12.5px; color:#1e293b; margin-bottom:6px;">
+        निम्नलिखित जानकारियाँ खाली हैं:
+      </div>
+      <div id="missingFieldsListBox" style="background:#fffbeb; border:1px solid #f59e0b; border-radius:6px; padding:8px 10px; font-size:12px; color:#78350f; font-weight:700; margin-bottom:10px; line-height:1.45;"></div>
+      <div class="bold" style="font-size:13px; color:#0f294a; margin-bottom:12px;">
+        क्या आप इन जानकारियों को भरे बिना ही प्रिंट निकालना चाहते हैं?
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeMissingPrintDialog()">नहीं, पहले भरेंगे</button>
+        <button class="btn-print" onclick="proceedAfterMissingConfirm()">हाँ, ऐसे ही निकालें</button>
+      </div>
     </div>
   </div>
 
@@ -638,13 +697,12 @@
       <div class="software-creator">Created by Rehli Technical Roshan Prajapati</div>
     </div>
     <div class="btn-group">
-      <button class="btn-light" onclick="openRegisterModal()">Register</button>
+      <button class="btn-light" onclick="openRegisterModal()">Register (Free)</button>
       <button class="btn-add" onclick="openLoginModal()">Login</button>
-      <button class="btn-feb" onclick="openPlanModal()">Plan / Upgrade</button>
+      <button class="btn-feb" onclick="openPlanModal('upgrade')">Plans &amp; Features</button>
       <button class="btn-save" onclick="guardedSaveToFirebase(false)">Save Data</button>
       <button class="btn-update" onclick="guardedSaveToFirebase(true)">Update Data</button>
-      <button class="btn-print" onclick="printWithWatermarkDirect('payslip')">Print</button>
-      <button class="btn-nowm" onclick="handleNoWatermarkPrintClick('payslip')">Print Without Watermark (₹10)</button>
+      <button class="btn-print" onclick="initiateSmartPrint('payslip')">Print</button>
     </div>
   </div>
 
@@ -663,24 +721,24 @@
     </div>
   </div>
 
-  <!-- 1A. REGISTER MODAL -->
+  <!-- 1A. FREE REGISTER MODAL (रजिस्ट्रेशन के समय कोई प्लान नहीं दिखाया जाएगा) -->
   <div class="modal-backdrop" id="registerModal">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width:540px;">
       <div class="flex-row" style="border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
-        <div class="bold" style="font-size:15px; color:#0f294a;">नया यूज़र रजिस्ट्रेशन (Register)</div>
+        <div class="bold" style="font-size:15px; color:#0f294a;">नया यूज़र रजिस्ट्रेशन (निःशुल्क / Free Registration)</div>
         <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeModal('registerModal')">✕</button>
       </div>
-      <div style="font-size:12px; color:#334155; margin-top:6px;">
-        एक मोबाइल नंबर से केवल एक ही बार रजिस्ट्रेशन होगा। पासवर्ड भूलने पर मदद के लिए <b>Password Hint</b> ज़रूर लिखें।
+      <div style="font-size:12px; color:#0d8a55; font-weight:700; margin-top:6px;">
+        रजिस्ट्रेशन पूरी तरह निःशुल्क है। एक मोबाइल नंबर से केवल एक ही बार रजिस्ट्रेशन होगा।
       </div>
 
       <div class="form-grid">
         <div class="field-group">
           <label>यूज़र प्रकार चुनें (Role) *</label>
           <select id="regRole" onchange="onRegRoleChange()">
-            <option value="employee">1. Employee (कर्मचारी — ₹49 / वर्ष)</option>
-            <option value="citizen">2. Citizen (सिटिजन — 50 कर्मचारी ₹499 / वर्ष)</option>
-            <option value="office">3. Office (ऑफिस — 50/100/200 कर्मचारी)</option>
+            <option value="employee">1. Employee (स्वयं कर्मचारी)</option>
+            <option value="citizen">2. Citizen / CSC संचालक</option>
+            <option value="office">3. Office / DDO / संस्था</option>
           </select>
         </div>
 
@@ -701,7 +759,7 @@
 
         <div class="field-group">
           <label>स्थायी ऑफिस / संस्था का नाम</label>
-          <input type="text" id="regOfficeName" value="GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR" placeholder="ऑफिस का नाम" />
+          <input type="text" id="regOfficeName" value="" placeholder="अपने ऑफिस का नाम दर्ज करें" />
         </div>
 
         <div class="field-group">
@@ -719,7 +777,7 @@
         <button class="btn-light" style="border:1px solid #94a3b8;" onclick="switchAuthModals('login')">पहले से अकाउंट है? Login करें</button>
         <div class="controls-inline">
           <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeModal('registerModal')">रद्द करें</button>
-          <button class="btn-save" onclick="registerNewUser()">Register करें</button>
+          <button class="btn-save" onclick="registerNewUser()">Free Register करें</button>
         </div>
       </div>
     </div>
@@ -748,7 +806,7 @@
           </button>
         </div>
         <div style="display:flex; justify-content:space-between; gap:8px;">
-          <button class="btn-light" style="border:1px solid #94a3b8;" onclick="switchAuthModals('register')">नया Register करें</button>
+          <button class="btn-light" style="border:1px solid #94a3b8;" onclick="switchAuthModals('register')">नया Free Register करें</button>
           <button class="btn-add" onclick="loginExistingUser()">Login करें</button>
         </div>
       </div>
@@ -781,85 +839,70 @@
     </div>
   </div>
 
-  <!-- 2. PLAN & UPGRADE + QR / UTR PAYMENT MODAL -->
+  <!-- 2. ALL PLANS + ₹10 WITHOUT REGISTRATION + 20s TIMER QR/UTR MODAL -->
   <div class="modal-backdrop" id="planModal">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width:740px;">
       <div class="flex-row" style="border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
-        <div class="bold" style="font-size:15px; color:#0f294a;">प्लान चुनें / अपग्रेड करें (1 वर्ष वैधता)</div>
-        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeModal('planModal')">✕</button>
+        <div class="bold" style="font-size:15px; color:#0f294a;">प्रिंट विकल्प एवं वार्षिक प्लान (Plans &amp; Features)</div>
+        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closePlanModal()">✕</button>
+      </div>
+
+      <!-- प्रिंट बटन से खुलने पर वॉटरमार्क के साथ फ्री प्रिंट का सीधा विकल्प -->
+      <div id="printWithWatermarkOptionBar" class="hidden" style="background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; padding:10px 12px; margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="font-size:12px; color:#78350f;">
+          <b>निःशुल्क विकल्प:</b> पूरे पेज पर वॉटरमार्क के साथ अभी प्रिंट निकालें (कोई शुल्क नहीं)
+        </div>
+        <button class="btn-print" onclick="printDirectlyWithWatermarkFromModal()">वॉटरमार्क के साथ Print निकालें (Free)</button>
+      </div>
+
+      <div style="font-size:12px; color:#334155; margin-top:8px; font-weight:700;">
+        नीचे दिए गए किसी भी प्लान पर क्लिक करें (सभी फीचर्स सहित):
       </div>
 
       <div id="planCardsContainer" class="plan-cards"></div>
 
-      <div style="text-align:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-top:8px;">
-        <div class="bold" style="font-size:13.5px; color:#0f294a; margin-bottom:8px;">
-          चयनित प्लान राशि: <span id="selectedPlanAmountLabel" style="color:#0d8a55;">₹49</span> (1 वर्ष वैधता)
+      <!-- STEP 1: QR और Google Drive Link + 20 सेकंड टाइमर -->
+      <div id="paymentQrStepBox" style="text-align:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-top:8px;">
+        <div class="bold" style="font-size:13.5px; color:#0f294a; margin-bottom:4px;">
+          चयनित प्लान: <span id="selectedPlanTitleLabel" style="color:#1a4b84;">-</span> &nbsp;|&nbsp;
+          राशि: <span id="selectedPlanAmountLabel" style="color:#0d8a55;">₹10</span>
+        </div>
+        <div style="font-size:11.5px; color:#475569; margin-bottom:8px;">
+          पहले नीचे दिए गए QR कोड या लिंक से भुगतान करें। 20 सेकंड बाद UTR नंबर दर्ज करने व सबमिट करने का विकल्प खुलेगा।
         </div>
 
         <div style="background: #ffffff; padding: 10px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;">
-          <img src="https://lh3.googleusercontent.com/u/0/d/1fzP7wacNIqEkhWG8eSdXEMtiM1O2UlOF=w350" alt="Payment QR Code" style="width: 180px; height: 180px; display: block; object-fit: contain;">
+          <img src="https://lh3.googleusercontent.com/u/0/d/1fzP7wacNIqEkhWG8eSdXEMtiM1O2UlOF=w350" alt="Payment QR Code" style="width: 175px; height: 175px; display: block; object-fit: contain;">
         </div>
-        <div style="font-size: 13px; font-weight: 700; color: #1f2937; margin-top: 10px;">
+        <div style="font-size: 13px; font-weight: 700; color: #1f2937; margin-top: 8px;">
           PhonePe / Google Pay / Paytm Scanner
         </div>
-        <div style="margin-top: 6px;">
+        <div style="margin-top: 5px;">
           <a href="https://drive.google.com/file/d/1fzP7wacNIqEkhWG8eSdXEMtiM1O2UlOF/view?usp=sharing" target="_blank" style="color: #0284c7; font-size: 12.5px; text-decoration: underline; font-weight: 600;">
             👉 क्यूआर लोड न होने पर यहाँ क्लिक करें (Google Drive Link)
           </a>
         </div>
 
-        <div style="margin-top:12px; text-align:left;">
-          <label class="bold" style="font-size:12px;">भुगतान के बाद नया UTR / Reference Number दर्ज करें *</label>
-          <input type="text" id="planUtrInput" placeholder="12-अंकों का नया UTR नंबर" style="width:100%; border:1px solid #64748b; padding:7px; margin-top:4px; font-weight:700;" />
+        <!-- 20 सेकंड काउंटडाउन क्षेत्र -->
+        <div id="qrCountdownBox">
+          <div class="timer-pill" id="qrTimerText">कृपया भुगतान करें... 20 सेकंड में UTR सबमिट बॉक्स खुलेगा</div>
         </div>
 
-        <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px;">
-          <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeModal('planModal')">रद्द करें</button>
-          <button class="btn-save" onclick="submitPlanUtrPayment()">UTR सबमिट करें व तत्काल लाभ लें</button>
+        <!-- STEP 2: 20 सेकंड पूरे होने पर खुलने वाला UTR इनपुट और सबमिट बटन -->
+        <div id="utrSubmissionBox" class="hidden" style="margin-top:12px; text-align:left; background:#ffffff; border:1.5px solid #0d8a55; border-radius:8px; padding:10px;">
+          <label class="bold" style="font-size:12px; color:#0f294a;">भुगतान के बाद 12-अंकों का नया UTR / Reference Number दर्ज करें *</label>
+          <input type="text" id="planUtrInput" placeholder="नया UTR नंबर यहाँ लिखें" style="width:100%; border:1px solid #64748b; padding:7px; margin-top:5px; font-weight:700;" />
+
+          <div style="margin-top:10px; display:flex; justify-content:flex-end; gap:8px;">
+            <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closePlanModal()">रद्द करें</button>
+            <button class="btn-save" id="btnSubmitUtrAction" onclick="submitSelectedPlanOrPrintUtr()">UTR सबमिट करें</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. ₹10 PRINT WITHOUT WATERMARK MODAL -->
-  <div class="modal-backdrop" id="noWatermarkModal">
-    <div class="modal-card" style="max-width:460px;">
-      <div class="flex-row" style="border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
-        <div class="bold" style="font-size:15px; color:#b91c1c;">बिना वॉटरमार्क के प्रिंट निकालें (₹10 शुल्क)</div>
-        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeModal('noWatermarkModal')">✕</button>
-      </div>
-
-      <div style="text-align:center; padding:10px 0;">
-        <div style="font-size:12.5px; color:#1e293b; margin-bottom:8px;">
-          बिना वॉटरमार्क के प्रिंट निकालने के लिए <b>₹10</b> का भुगतान करें और नया UTR नंबर दर्ज करें:
-        </div>
-
-        <div style="background: #ffffff; padding: 10px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;">
-          <img src="https://lh3.googleusercontent.com/u/0/d/1fzP7wacNIqEkhWG8eSdXEMtiM1O2UlOF=w350" alt="Payment QR Code" style="width: 180px; height: 180px; display: block; object-fit: contain;">
-        </div>
-        <div style="font-size: 13px; font-weight: 700; color: #1f2937; margin-top: 10px;">
-          PhonePe / Google Pay / Paytm Scanner
-        </div>
-        <div style="margin-top: 6px;">
-          <a href="https://drive.google.com/file/d/1fzP7wacNIqEkhWG8eSdXEMtiM1O2UlOF/view?usp=sharing" target="_blank" style="color: #0284c7; font-size: 12.5px; text-decoration: underline; font-weight: 600;">
-            👉 क्यूआर लोड न होने पर यहाँ क्लिक करें (Google Drive Link)
-          </a>
-        </div>
-
-        <div style="margin-top:12px; text-align:left;">
-          <label class="bold" style="font-size:12px;">₹10 भुगतान का नया UTR नंबर दर्ज करें *</label>
-          <input type="text" id="noWmUtrInput" placeholder="12-अंकों का नया UTR नंबर" style="width:100%; border:1px solid #64748b; padding:7px; margin-top:4px; font-weight:700;" />
-        </div>
-
-        <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px;">
-          <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeModal('noWatermarkModal')">रद्द करें</button>
-          <button class="btn-nowm" onclick="confirmNoWatermarkPrint()">UTR सबमिट करें व बिना वॉटरमार्क प्रिंट करें</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. MANUAL MONTH EDIT MODAL -->
+  <!-- 3. MANUAL MONTH EDIT MODAL -->
   <div class="modal-backdrop" id="editRowModal">
     <div class="modal-card" style="max-width:520px;">
       <div class="flex-row" style="border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
@@ -887,7 +930,7 @@
     </div>
   </div>
 
-  <!-- 5. FEBRUARY TAX CHECK MODAL -->
+  <!-- 4. FEBRUARY TAX CHECK MODAL -->
   <div class="modal-backdrop" id="febTaxCheckModal">
     <div class="modal-card" style="max-width:560px; border-top-color:#b45309;">
       <div class="bold" style="font-size:15px; color:#92400e; margin-bottom:4px;">
@@ -941,7 +984,7 @@
       <div class="flex-row" style="margin-bottom:8px;">
         <div class="controls-inline">
           <span class="bold" style="font-size:12px;">ऑफिस नाम (मैनुअल):</span>
-          <input type="text" id="topOfficeInput" value="GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR" oninput="applyTopOfficeChange()" placeholder="ऑफिस का नाम टाइप करें..." style="width:275px; font-weight:700;" />
+          <input type="text" id="topOfficeInput" value="" oninput="applyTopOfficeChange()" placeholder="अपने ऑफिस / संस्था का नाम लिखें..." style="width:295px; font-weight:700;" />
           <button class="btn-save" onclick="savePermanentOfficeName()">स्थायी सेव करें</button>
         </div>
 
@@ -1007,7 +1050,7 @@
         <input type="number" id="inpHraExempt" placeholder="HRA Exempt u/s 10(13A) (0)" style="width:165px;" oninput="syncForms()" />
         <input type="number" id="inpOtherIncome" placeholder="Other Income (0)" style="width:130px;" oninput="syncForms()" />
         <input type="number" id="inpFebTds" placeholder="Feb 2026 Balance TDS (0)" style="width:155px;" oninput="syncForms()" />
-        <input type="text" id="inpDdoOfficer" value="Swati Dubey (B.E.O. REHLI)" placeholder="Certifying Officer Name" style="width:185px;" oninput="syncForms()" />
+        <input type="text" id="inpDdoOfficer" value="" placeholder="Certifying Officer Name (जैसे: DDO Name)" style="width:215px;" oninput="syncForms()" />
       </div>
     </div>
 
@@ -1047,13 +1090,12 @@
           <div class="btn-group">
             <button class="btn-save" onclick="guardedSaveToFirebase(false)">Save</button>
             <button class="btn-update" onclick="guardedSaveToFirebase(true)">Update</button>
-            <button class="btn-print" onclick="printWithWatermarkDirect('payslip')">Print</button>
-            <button class="btn-nowm" onclick="handleNoWatermarkPrintClick('payslip')">Print Without Watermark (₹10)</button>
+            <button class="btn-print" onclick="initiateSmartPrint('payslip')">Print</button>
           </div>
         </div>
 
         <div id="payslipArea">
-          <div class="top-heading" id="lblHeading">OFFICE OF THE PRINCIPAL GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR M.P.</div>
+          <div class="top-heading" id="lblHeading">ANNUAL PAY SLIP</div>
           <div class="sub-heading" id="lblSubHeading">Annual Pay Details For Financial Year 2025-2026</div>
           <div class="fy-bar">
             <div>Financial Year : <span id="lblFy">2025-2026</span></div>
@@ -1065,41 +1107,41 @@
               <td class="meta-label">Employee Name</td>
               <td><input type="text" class="inline-input" id="mEmpName" oninput="syncMetaInputs()" placeholder="Employee Name" /></td>
               <td class="meta-label">Office Name</td>
-              <td id="mOffice">GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR</td>
+              <td><input type="text" class="inline-input" id="mOfficeInput" oninput="syncOfficeFromSlip(this.value)" placeholder="Office Name" /></td>
               <td class="meta-label">DDO Code / TAN</td>
-              <td id="mDdoCode">3302003009</td>
+              <td><input type="text" class="inline-input" id="mDdoCode" oninput="syncMetaInputs()" placeholder="DDO Code / TAN" /></td>
             </tr>
             <tr>
               <td class="meta-label">Designation</td>
               <td><input type="text" class="inline-input" id="mDesig" oninput="syncMetaInputs()" placeholder="Designation" /></td>
               <td class="meta-label">DDO Name</td>
-              <td id="mDdoName">B.E.O.REHLI</td>
+              <td><input type="text" class="inline-input" id="mDdoName" oninput="syncMetaInputs()" placeholder="DDO Name" /></td>
               <td class="meta-label">DDO PAN</td>
-              <td><input type="text" class="inline-input" id="mDdoPan" oninput="syncForms()" placeholder="DDO PAN" /></td>
+              <td><input type="text" class="inline-input" id="mDdoPan" oninput="syncMetaInputs()" placeholder="DDO PAN" /></td>
             </tr>
             <tr>
               <td class="meta-label">Unique ID</td>
               <td><input type="text" class="inline-input" id="mUniqueId" oninput="syncMetaInputs()" placeholder="Unique ID" /></td>
               <td class="meta-label">BANK AC NO</td>
-              <td id="mBank"></td>
-              <td class="meta-label">Place</td>
-              <td id="mPlace">Sagar Treasury</td>
+              <td><input type="text" class="inline-input" id="mBank" oninput="syncMetaInputs()" placeholder="Bank Account No." /></td>
+              <td class="meta-label">Place / Treasury</td>
+              <td><input type="text" class="inline-input" id="mPlace" oninput="syncMetaInputs()" placeholder="Place / Treasury" /></td>
             </tr>
             <tr>
               <td class="meta-label">Treasury / Emp Code</td>
               <td><input type="text" class="inline-input" id="mEmpCode" oninput="syncMetaInputs()" placeholder="Employee Code" /></td>
               <td class="meta-label">IFSC CODE</td>
-              <td><input type="text" class="inline-input" id="mIfsc" placeholder="IFSC CODE" /></td>
+              <td><input type="text" class="inline-input" id="mIfsc" oninput="syncMetaInputs()" placeholder="IFSC CODE" /></td>
               <td class="meta-label">PAN No.</td>
-              <td><input type="text" class="inline-input" id="mPan" oninput="syncForms()" placeholder="PAN No." /></td>
+              <td><input type="text" class="inline-input" id="mPan" oninput="syncMetaInputs()" placeholder="PAN No." /></td>
             </tr>
             <tr>
               <td class="meta-label">CONTRIBUTION TYPES</td>
-              <td id="mContrib">NPS</td>
+              <td><input type="text" class="inline-input" id="mContrib" oninput="syncMetaInputs()" value="NPS" placeholder="NPS / GPF / DPF" /></td>
               <td class="meta-label">Status / Category</td>
-              <td id="mCat">Normal Individual</td>
+              <td><input type="text" class="inline-input" id="mCat" oninput="syncMetaInputs()" value="Normal Individual" placeholder="Category" /></td>
               <td class="meta-label">MOBILE</td>
-              <td><input type="text" class="inline-input" id="mMobile" placeholder="Mobile No." /></td>
+              <td><input type="text" class="inline-input" id="mMobile" oninput="syncMetaInputs()" placeholder="Mobile No." /></td>
             </tr>
           </table>
 
@@ -1172,8 +1214,7 @@
         <div class="doc-header-actions">
           <span class="doc-badge">FORM NO. 16 (English - A4 Portrait Single Page)</span>
           <div class="btn-group">
-            <button class="btn-print" onclick="printWithWatermarkDirect('form16')">Print Form 16</button>
-            <button class="btn-nowm" onclick="handleNoWatermarkPrintClick('form16')">Print Without Watermark (₹10)</button>
+            <button class="btn-print" onclick="initiateSmartPrint('form16')">Print Form 16</button>
           </div>
         </div>
 
@@ -1246,14 +1287,14 @@
 
               <div class="ver-box">
                 <div class="bold" style="margin-bottom:2px;">VERIFICATION</div>
-                I, <span class="bold" id="f16VerOfficer">Swati Dubey</span>, working in the capacity of
-                <span class="bold" id="f16VerDesig">B.E.O. REHLI</span>, do hereby certify that a sum of Rs.
+                I, <span class="bold" id="f16VerOfficer">DDO / Certifying Officer</span>, working in the capacity of
+                <span class="bold" id="f16VerDesig">DDO</span>, do hereby certify that a sum of Rs.
                 <span class="bold" id="f16VerTax">0</span> has been deducted at source and paid to the credit of the Central Government.
                 I further certify that the information given above is true, complete and correct based on the books of account, documents and other available records.
                 <div class="sig-row">
                   <div style="text-align:right;">
                     <div class="bold">Signature of the person responsible for deduction of tax</div>
-                    <div>Full Name &amp; Designation: <span id="f16SigOfficer">B.E.O. REHLI</span></div>
+                    <div>Full Name &amp; Designation: <span id="f16SigOfficer">DDO</span></div>
                   </div>
                 </div>
               </div>
@@ -1281,8 +1322,7 @@
         <div class="doc-header-actions">
           <span class="doc-badge">FORM NO. 12C (English - A4 Portrait Single Page)</span>
           <div class="btn-group">
-            <button class="btn-print" onclick="printWithWatermarkDirect('form12c')">Print Form 12C</button>
-            <button class="btn-nowm" onclick="handleNoWatermarkPrintClick('form12c')">Print Without Watermark (₹10)</button>
+            <button class="btn-print" onclick="initiateSmartPrint('form12c')">Print Form 12C</button>
           </div>
         </div>
 
@@ -1424,7 +1464,7 @@
         const userObj = {
           accountKey: mobile,
           role, mobile, name, userId,
-          permanentOffice: officeName || "GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR",
+          permanentOffice: officeName,
           password, passwordHint: hint,
           planActive: false, planName: "Free (No Plan)", maxEmployees: 0,
           planExpiry: "", paymentStatus: "none", utr: "",
@@ -1433,10 +1473,10 @@
 
         await setDoc(doc(db, USERS_COL, mobile), userObj);
         saveUserSessionLocal(userObj);
-        applyPermanentOfficeFromUser(userObj);
+        if (officeName) applyPermanentOfficeFromUser(userObj);
         window.hideRoundLoader();
         window.closeModal("registerModal");
-        window.showOkMessage("रजिस्ट्रेशन सफल", `स्वागत है ${name}! आपका खाता बिना प्लान के रजिस्टर हो गया है।`);
+        window.showOkMessage("निःशुल्क रजिस्ट्रेशन सफल", `स्वागत है ${name}! आपका निःशुल्क खाता तैयार हो गया है।`);
       } catch (err) {
         window.hideRoundLoader();
         window.showOkMessage("रजिस्ट्रेशन त्रुटि", err.message);
@@ -1490,7 +1530,7 @@
 
         if (userObj.paymentStatus === "Rejected") {
           window.showOkMessage("पेमेंट रिजेक्ट (Rejected)", "आपका पिछला पेमेंट एडमिन द्वारा रिजेक्ट किया गया है। लाभ लेने के लिए कृपया फिर से प्लान लें।");
-          window.openPlanModal();
+          window.openPlanModal("upgrade");
         } else {
           window.showOkMessage("लॉगिन सफल", `स्वागत है ${userObj.name} (${userObj.role.toUpperCase()})`);
         }
@@ -1602,11 +1642,10 @@
       return utrClean;
     }
 
-    window.submitPlanUtrPayment = async function () {
-      if (!window.activeUser) {
-        window.closeModal("planModal");
-        window.openLoginModal();
-        window.showOkMessage("लॉगिन आवश्यक", "प्लान लेने से पहले कृपया Register या Login करें।");
+    window.submitSelectedPlanOrPrintUtr = async function () {
+      const selPlan = window.selectedPlanConfig;
+      if (!selPlan) {
+        window.showOkMessage("त्रुटि", "कृपया कोई प्लान चुनें।");
         return;
       }
       if (!db) {
@@ -1615,9 +1654,47 @@
       }
 
       const utrInput = (document.getElementById("planUtrInput").value || "").trim();
-      const selPlan = window.selectedPlanConfig;
-      if (!selPlan) {
-        window.showOkMessage("त्रुटि", "कृपया कोई प्लान चुनें।");
+
+      // यदि ₹10 बिना रजिस्ट्रेशन सिंगल प्रिंट चुना है
+      if (selPlan.isSinglePrint10) {
+        window.showRoundLoader("₹10 UTR नंबर जाँचा जा रहा है...");
+        try {
+          const verifiedUniqueUtr = await checkAndReserveUniqueUtr(utrInput, {
+            mobile: window.activeUser ? window.activeUser.mobile : "Guest",
+            type: "NO_WATERMARK_PRINT",
+            amount: 10
+          });
+
+          const payId = `NOWM_${Date.now()}`;
+          await setDoc(doc(db, PAYMENTS_COL, payId), {
+            payId,
+            accountKey: window.activeUser ? window.activeUser.mobile : "Guest",
+            mobile: window.activeUser ? window.activeUser.mobile : "Guest",
+            role: window.activeUser ? window.activeUser.role : "guest",
+            type: "NO_WATERMARK_PRINT",
+            planName: "Single Print Without Watermark (No Registration)",
+            amount: 10,
+            utr: verifiedUniqueUtr,
+            status: "Pending",
+            createdAt: new Date().toISOString()
+          });
+
+          document.getElementById("planUtrInput").value = "";
+          window.hideRoundLoader();
+          window.closePlanModal();
+          window.executeActualPrint(window.pendingPrintDocType || "payslip", true);
+        } catch (err) {
+          window.hideRoundLoader();
+          window.showOkMessage("UTR त्रुटि", err.message);
+        }
+        return;
+      }
+
+      // वार्षिक प्लान के लिए लॉगिन आवश्यक है
+      if (!window.activeUser) {
+        window.closePlanModal();
+        window.openRegisterModal();
+        window.showOkMessage("निःशुल्क रजिस्ट्रेशन आवश्यक", "वार्षिक प्लान लेने से पहले निःशुल्क Register या Login करें।");
         return;
       }
 
@@ -1662,47 +1739,16 @@
 
         document.getElementById("planUtrInput").value = "";
         window.hideRoundLoader();
-        window.closeModal("planModal");
-        window.showOkMessage("प्लान सक्रिय", `"${selPlan.name}" तत्काल सक्रिय हो गया है, वॉटरमार्क हटा दिया गया है, और पेमेंट स्टेटस Pending है।`);
-      } catch (err) {
-        window.hideRoundLoader();
-        window.showOkMessage("UTR त्रुटि", err.message);
-      }
-    };
+        const wasFromPrint = window.planModalOpenedFromPrint;
+        window.closePlanModal();
+        window.showOkMessage("प्लान सक्रिय", `"${selPlan.name}" तत्काल सक्रिय हो गया है। अब आपके प्रिंट में न तो वॉटरमार्क आएगा और न ही नीचे क्रेडिट लाइन आएगी।`);
 
-    window.confirmNoWatermarkPrint = async function () {
-      const utrInput = (document.getElementById("noWmUtrInput").value || "").trim();
-      if (!db) {
-        window.showOkMessage("त्रुटि", "Firebase कनेक्ट नहीं है।");
-        return;
-      }
-
-      window.showRoundLoader("₹10 UTR नंबर जाँचा जा रहा है...");
-      try {
-        const verifiedUniqueUtr = await checkAndReserveUniqueUtr(utrInput, {
-          mobile: window.activeUser ? window.activeUser.mobile : "Guest",
-          type: "NO_WATERMARK_PRINT",
-          amount: 10
-        });
-
-        const payId = `NOWM_${Date.now()}`;
-        await setDoc(doc(db, PAYMENTS_COL, payId), {
-          payId,
-          accountKey: window.activeUser ? window.activeUser.mobile : "Guest",
-          mobile: window.activeUser ? window.activeUser.mobile : "Guest",
-          role: window.activeUser ? window.activeUser.role : "guest",
-          type: "NO_WATERMARK_PRINT",
-          planName: "Single Print Without Watermark",
-          amount: 10,
-          utr: verifiedUniqueUtr,
-          status: "Pending",
-          createdAt: new Date().toISOString()
-        });
-
-        document.getElementById("noWmUtrInput").value = "";
-        window.hideRoundLoader();
-        window.closeModal("noWatermarkModal");
-        window.executeActualPrint(window.pendingNoWmDocType || "payslip", true);
+        if (wasFromPrint) {
+          setTimeout(() => {
+            window.closeOkDialog();
+            window.executeActualPrint(window.pendingPrintDocType || "payslip", true);
+          }, 1200);
+        }
       } catch (err) {
         window.hideRoundLoader();
         window.showOkMessage("UTR त्रुटि", err.message);
@@ -1711,8 +1757,8 @@
 
     window.guardedSaveToFirebase = async function (isUpdateMode) {
       if (!window.hasValidActivePlan()) {
-        window.openPlanModal();
-        window.showOkMessage("प्लान आवश्यक", "डेटा Save या Update करने के लिए पहले प्लान सक्रिय करें।");
+        window.openPlanModal("upgrade");
+        window.showOkMessage("प्लान आवश्यक", "डेटा Save या Update करने के लिए पहले वार्षिक प्लान सक्रिय करें।");
         return;
       }
       if (!db) {
@@ -1726,6 +1772,7 @@
       const activeFy = document.getElementById("sessionSelect").value;
       window.currentPayload.meta.fy = activeFy;
       window.currentPayload.office = (document.getElementById("topOfficeInput").value || "").trim();
+      window.currentPayload.heading = (document.getElementById("lblHeading").textContent || "").trim();
 
       const empIdentifier = u.role === "employee"
         ? u.mobile
@@ -1743,13 +1790,13 @@
       if (!isUpdateMode && u.role !== "employee") {
         const alreadyExists = ownerRecordsCache.some(r => r.docId === docId);
         if (!alreadyExists && totalSavedAcrossAllSessions >= (u.maxEmployees || 50)) {
-          window.openPlanModal();
+          window.openPlanModal("upgrade");
           window.showOkMessage("सीमा पूर्ण", `आपके प्लान की अधिकतम सीमा (${u.maxEmployees} कर्मचारी) पूरी हो गई है। कृपया प्लान अपग्रेड करें।`);
           return;
         }
       }
 
-      window.showRoundLoader(isUpdateMode ? "Firebase में डेटा अपडेट हो रहा है..." : "Firebase में डेटा सेव हो रहा है...");
+      window.showRoundLoader(isUpdateMode ? "Firebase में पूरी जानकारी अपडेट हो रही है..." : "Firebase में पूरी जानकारी सेव हो रही है...");
       try {
         await setDoc(doc(db, RECORDS_COL, docId), {
           docId,
@@ -1760,6 +1807,9 @@
           empCode: (m.empCode || "").trim(),
           uniqueId: (m.uniqueId || "").trim(),
           empName: (m.empName || "").trim(),
+          mobile: (m.mobile || "").trim(),
+          pan: (m.pan || "").trim(),
+          ifsc: (m.ifsc || "").trim(),
           office: window.currentPayload.office,
           payload: window.currentPayload,
           updatedAt: serverTimestamp()
@@ -1768,8 +1818,8 @@
         await window.loadOwnerSessionRecords();
         window.hideRoundLoader();
         const msgText = isUpdateMode
-          ? `सत्र (${activeFy}) में "${m.empName || empIdentifier}" का डेटा सफलतापूर्वक अपडेट हो गया है।`
-          : `सत्र (${activeFy}) में "${m.empName || empIdentifier}" का डेटा सफलतापूर्वक सेव हो गया है।`;
+          ? `सत्र (${activeFy}) में "${m.empName || empIdentifier}" की सभी जानकारियाँ (मोबाइल, IFSC, PAN आदि) सफलतापूर्वक अपडेट हो गई हैं।`
+          : `सत्र (${activeFy}) में "${m.empName || empIdentifier}" का पूरा डेटा सफलतापूर्वक सेव हो गया है।`;
         window.setStatus(msgText);
         window.showOkMessage(isUpdateMode ? "डेटा अपडेट (Update)" : "डेटा सेव (Save)", msgText);
       } catch (err) {
@@ -1817,7 +1867,7 @@
 
     window.guardedSearchEmployee = async function () {
       if (!window.hasValidActivePlan()) {
-        window.openPlanModal();
+        window.openPlanModal("upgrade");
         window.showOkMessage("प्लान आवश्यक", "पुराना डेटा Search करने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
@@ -1843,7 +1893,7 @@
         return;
       }
       window.renderAllDocuments(found.payload);
-      const foundMsg = `सत्र (${selSession}) से "${found.empName || found.empCode}" का डेटा लोड हो गया है।`;
+      const foundMsg = `सत्र (${selSession}) से "${found.empName || found.empCode}" का पूरा डेटा लोड हो गया है।`;
       window.setStatus(foundMsg);
       window.showOkMessage("सर्च परिणाम (Search)", foundMsg);
     };
@@ -1851,14 +1901,14 @@
     window.guardedDropdownSelect = function (docId) {
       if (!docId) return;
       if (!window.hasValidActivePlan()) {
-        window.openPlanModal();
+        window.openPlanModal("upgrade");
         window.showOkMessage("प्लान आवश्यक", "सेव डेटा देखने के लिए प्लान सक्रिय होना आवश्यक है।");
         return;
       }
       const found = ownerRecordsCache.find(r => r.docId === docId);
       if (found) {
         window.renderAllDocuments(found.payload);
-        const msg = `सत्र (${found.session}) से "${found.empName || found.empCode}" का डेटा लोड हो गया है।`;
+        const msg = `सत्र (${found.session}) से "${found.empName || found.empCode}" का पूरा डेटा लोड हो गया है।`;
         window.setStatus(msg);
         window.showOkMessage("डेटा लोड", msg);
       }
@@ -1868,6 +1918,7 @@
       const savedOffice = localStorage.getItem("ifmis_perm_office");
       if (savedOffice) {
         document.getElementById("topOfficeInput").value = savedOffice;
+        window.applyTopOfficeChange();
       }
 
       const rawUser = localStorage.getItem("ifmis_active_user");
@@ -1902,21 +1953,8 @@
     });
   </script>
 
-  <!-- Session-wise Tax Rules (FY 2024-25, FY 2025-26, FY 2026-27 + Future Rules Hint) -->
+  <!-- Session-wise Tax Rules + Smart Print + 20s Timer + Full Meta Sync -->
   <script>
-    /**
-     * =========================================================================
-     * वित्तीय वर्ष (Financial Year / सत्र) के अनुसार टैक्स नियम (TAX_RULES_BY_FY)
-     * -------------------------------------------------------------------------
-     * भविष्य में नया फाइनेंशियल ईयर (उदाहरण: "2027-2028") जोड़ने के लिए:
-     * नीचे TAX_RULES_BY_FY ऑब्जेक्ट में नई की (Key) जैसे "2027-2028": { ... } जोड़ें:
-     *   - ay: Assessment Year स्ट्रिंग (जैसे "2028-29")
-     *   - stdDeduction: मानक कटौती राशि (जैसे 75000)
-     *   - rebateLimitIncome: जिस कर योग्य आय तक धारा 87A छूट लागू हो (जैसे 1200000)
-     *   - maxRebateAmount: अधिकतम छूट राशि (जैसे 60000)
-     *   - slabs: [{ upto, rate }, ...] जहाँ upto संख्या या Infinity हो और rate दशमलव में (जैसे 0.05 = 5%)
-     * =========================================================================
-     */
     const TAX_RULES_BY_FY = {
       "2024-2025": {
         ay: "2025-26",
@@ -1966,15 +2004,9 @@
 
     function getTaxRuleForFy(fyStr) {
       const cleanFy = (fyStr || "").trim();
-      if (TAX_RULES_BY_FY[cleanFy]) {
-        return { fy: cleanFy, rule: TAX_RULES_BY_FY[cleanFy] };
-      }
-      if (cleanFy.includes("2024-25") || cleanFy.includes("2024-2025")) {
-        return { fy: "2024-2025", rule: TAX_RULES_BY_FY["2024-2025"] };
-      }
-      if (cleanFy.includes("2025-26") || cleanFy.includes("2025-2026")) {
-        return { fy: "2025-2026", rule: TAX_RULES_BY_FY["2025-2026"] };
-      }
+      if (TAX_RULES_BY_FY[cleanFy]) return { fy: cleanFy, rule: TAX_RULES_BY_FY[cleanFy] };
+      if (cleanFy.includes("2024-25") || cleanFy.includes("2024-2025")) return { fy: "2024-2025", rule: TAX_RULES_BY_FY["2024-2025"] };
+      if (cleanFy.includes("2025-26") || cleanFy.includes("2025-2026")) return { fy: "2025-2026", rule: TAX_RULES_BY_FY["2025-2026"] };
       return { fy: cleanFy || "2026-2027", rule: TAX_RULES_BY_FY["2026-2027"] };
     }
 
@@ -1985,20 +2017,12 @@
       const slabBreakdown = rule.slabs.map(sl => {
         const taxableInSlab = Math.max(0, Math.min(inc, sl.max) - sl.min);
         const taxInSlab = Math.round(taxableInSlab * sl.rate);
-        return {
-          label: sl.label,
-          rate: sl.rate,
-          taxableAmt: taxableInSlab,
-          taxAmt: taxInSlab
-        };
+        return { label: sl.label, rate: sl.rate, taxableAmt: taxableInSlab, taxAmt: taxInSlab };
       });
 
       const totalSlabTax = slabBreakdown.reduce((s, item) => s + item.taxAmt, 0);
-
       let rebate87A = 0;
-      if (totalSlabTax === 0) {
-        rebate87A = 0;
-      } else if (inc <= rule.rebateLimitIncome) {
+      if (totalSlabTax > 0 && inc <= rule.rebateLimitIncome) {
         rebate87A = Math.min(totalSlabTax, rule.maxRebateAmount);
       }
 
@@ -2018,45 +2042,55 @@
       };
     }
 
-    // कॉपी शॉर्टकट (Ctrl+C, Ctrl+U, Ctrl+S, Ctrl+A) ब्लॉक
     document.addEventListener("keydown", function (e) {
       if ((e.ctrlKey || e.metaKey) && ["c", "x", "u", "s", "a"].includes(e.key.toLowerCase())) {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-        if (tag !== "input" && tag !== "textarea") {
-          e.preventDefault();
-        }
+        if (tag !== "input" && tag !== "textarea") e.preventDefault();
       }
     });
 
     document.addEventListener("copy", function (e) {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-      if (tag !== "input" && tag !== "textarea") {
-        e.preventDefault();
-      }
+      if (tag !== "input" && tag !== "textarea") e.preventDefault();
     });
 
+    // डिफ़ॉल्ट रूप से कोई ऑफिस नाम नहीं रखा गया है
     window.currentPayload = {
-      heading: "OFFICE OF THE PRINCIPAL GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR M.P.",
-      office: "GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR",
-      employerLine: "Block Education Officer (B.E.O.), Rehli, Dist. Sagar (M.P.)",
+      heading: "ANNUAL PAY SLIP",
+      office: "",
+      employerLine: "",
       meta: {
-        ddoCode: "3302003009",
-        ddoName: "B.E.O.REHLI",
-        treasury: "Sagar Treasury",
+        ddoCode: "",
+        ddoName: "",
+        ddoPan: "",
+        treasury: "",
         empName: "",
         empCode: "",
         uniqueId: "",
         designation: "",
         gpfPran: "",
+        contribType: "NPS",
+        category: "Normal Individual",
         bankAcc: "",
+        ifsc: "",
+        pan: "",
+        mobile: "",
         fy: "2025-2026",
         ay: "2026-27"
+      },
+      extra: {
+        hraExempt: 0,
+        otherIncome: 0,
+        febBalanceTds: 0,
+        certifyingOfficer: ""
       },
       rows: []
     };
 
     window.selectedPlanConfig = null;
-    window.pendingNoWmDocType = "payslip";
+    window.pendingPrintDocType = "payslip";
+    window.planModalOpenedFromPrint = false;
+    let qrCountdownInterval = null;
     let editingRowIndex = -1;
     let pendingFebCandidate = null;
 
@@ -2114,14 +2148,14 @@
         lblPlan.textContent = "Free Preview";
         lblVerify.classList.add("hidden");
         document.getElementById("lblEmployeeCountBadge").classList.add("hidden");
-        lblQuota.textContent = "Save / Edit / बिना वॉटरमार्क Print / Search के लिए Register व Plan लें";
+        lblQuota.textContent = "Save / Update / Search / बिना वॉटरमार्क Print के लिए प्लान चुनें";
         btnLogout.style.display = "none";
         return;
       }
 
       btnLogout.style.display = "inline-block";
       lblName.textContent = `${u.name} (${u.role.toUpperCase()} | Mob: ${u.mobile})`;
-      lblPlan.textContent = window.hasValidActivePlan() ? `${u.planName} (Valid till ${u.planExpiry})` : "No Active Plan";
+      lblPlan.textContent = window.hasValidActivePlan() ? `${u.planName} (Valid till ${u.planExpiry})` : "Free Account (No Active Plan)";
       window.updateEmployeeCountBadge(0);
 
       if (u.paymentStatus === "Pending") {
@@ -2141,8 +2175,8 @@
       }
 
       lblQuota.textContent = window.hasValidActivePlan()
-        ? "प्लान सक्रिय: बिना वॉटरमार्क प्रिंट व सभी सुविधाएँ चालू"
-        : "प्लान निष्क्रिय: कृपया Plan / Upgrade से प्लान लें";
+        ? "प्लान सक्रिय: बिना वॉटरमार्क व बिना क्रेडिट प्रिंट चालू"
+        : "प्लान निष्क्रिय: Plans & Features से प्लान लें";
     };
 
     function openRegisterModal() {
@@ -2177,6 +2211,14 @@
       document.getElementById(id).style.display = "none";
     };
 
+    window.closePlanModal = function () {
+      if (qrCountdownInterval) {
+        clearInterval(qrCountdownInterval);
+        qrCountdownInterval = null;
+      }
+      document.getElementById("planModal").style.display = "none";
+    };
+
     function onRegRoleChange() {
       const r = document.getElementById("regRole").value;
       document.getElementById("lblRegName").textContent = r === "office"
@@ -2187,72 +2229,230 @@
         : (r === "citizen" ? "सिटिजन ID *" : "कर्मचारी कोड (Emp Code) *");
     }
 
-    function openPlanModal() {
-      const role = window.activeUser ? window.activeUser.role : document.getElementById("regRole").value;
+    function start20SecondQrTimer() {
+      if (qrCountdownInterval) {
+        clearInterval(qrCountdownInterval);
+        qrCountdownInterval = null;
+      }
+      const countdownBox = document.getElementById("qrCountdownBox");
+      const timerText = document.getElementById("qrTimerText");
+      const utrBox = document.getElementById("utrSubmissionBox");
+
+      countdownBox.classList.remove("hidden");
+      utrBox.classList.add("hidden");
+
+      let secondsLeft = 20;
+      timerText.textContent = `कृपया QR या लिंक से भुगतान करें... ${secondsLeft} सेकंड बाद UTR सबमिट बटन खुलेगा`;
+
+      qrCountdownInterval = setInterval(() => {
+        secondsLeft -= 1;
+        if (secondsLeft > 0) {
+          timerText.textContent = `कृपया QR या लिंक से भुगतान करें... ${secondsLeft} सेकंड बाद UTR सबमिट बटन खुलेगा`;
+        } else {
+          clearInterval(qrCountdownInterval);
+          qrCountdownInterval = null;
+          countdownBox.classList.add("hidden");
+          utrBox.classList.remove("hidden");
+        }
+      }, 1000);
+    }
+
+    window.openPlanModal = function (sourceMode = "upgrade") {
+      window.planModalOpenedFromPrint = (sourceMode === "print");
+      const freeWmBar = document.getElementById("printWithWatermarkOptionBar");
+      if (window.planModalOpenedFromPrint) {
+        freeWmBar.classList.remove("hidden");
+        freeWmBar.style.display = "flex";
+      } else {
+        freeWmBar.classList.add("hidden");
+        freeWmBar.style.display = "none";
+      }
+
       const container = document.getElementById("planCardsContainer");
       container.innerHTML = "";
 
-      let plans = [];
-      if (role === "employee") {
-        plans = [
-          { name: "Employee Annual Plan", price: 49, limit: 1, desc: "1 वर्ष वैधता • स्वयं का डेटा Save, Edit, Search व बिना वॉटरमार्क Print" }
-        ];
-      } else if (role === "citizen") {
-        plans = [
-          { name: "Citizen 50 Plan", price: 499, limit: 50, desc: "1 वर्ष वैधता • 50 कर्मचारियों तक सत्र-वार डेटा" },
-          { name: "Citizen Upgrade 100", price: 999, limit: 100, desc: "1 वर्ष वैधता • 100 कर्मचारियों तक अपग्रेड" },
-          { name: "Citizen Upgrade 200", price: 1499, limit: 200, desc: "1 वर्ष वैधता • 200 कर्मचारियों तक अपग्रेड" }
-        ];
-      } else {
-        plans = [
-          { name: "Office 50 Staff Plan", price: 499, limit: 50, desc: "1 वर्ष वैधता • 50 कर्मचारियों का डेटा" },
-          { name: "Office 100 Staff Plan", price: 999, limit: 100, desc: "1 वर्ष वैधता • 100 कर्मचारियों का डेटा" },
-          { name: "Office 200 Staff Plan", price: 1499, limit: 200, desc: "1 वर्ष वैधता • 200 कर्मचारियों का डेटा" }
-        ];
+      const allPlans = [
+        {
+          id: "single10",
+          isSinglePrint10: true,
+          name: "बिना रजिस्ट्रेशन सिंगल प्रिंट",
+          price: 10,
+          limit: 0,
+          badge: "No Registration Required",
+          features: [
+            "बिना रजिस्ट्रेशन या लॉगिन के तुरंत उपयोग",
+            "बिना वॉटरमार्क साफ प्रिंट",
+            "प्रिंट के नीचे 'Rehli Technical' क्रेडिट नहीं आएगा",
+            "केवल वर्तमान प्रिंट के लिए मान्य"
+          ]
+        },
+        {
+          id: "emp49",
+          isSinglePrint10: false,
+          name: "1. Employee Annual Plan",
+          price: 49,
+          limit: 1,
+          badge: "1 Year Validity",
+          features: [
+            "1 वर्ष की पूर्ण वैधता (स्वयं 1 कर्मचारी)",
+            "सत्र-वार डेटा Save, Update और Search सुविधा",
+            "माह फरवरी वेतन व मैनुअल एडिट सुविधा",
+            "बिना वॉटरमार्क व बिना क्रेडिट लाइन प्रिंट"
+          ]
+        },
+        {
+          id: "cit499",
+          isSinglePrint10: false,
+          name: "2. Citizen / CSC Plan (50–200)",
+          price: 499,
+          limit: 50,
+          badge: "1 Year • 50 Staff (Upgradable)",
+          features: [
+            "1 वर्ष की वैधता • 50 कर्मचारियों का डेटा",
+            "₹999 में 100 व ₹1499 में 200 तक अपग्रेड",
+            "सभी सत्रों का रिकॉर्ड Save, Update, Search व Edit",
+            "बिना वॉटरमार्क व बिना क्रेडिट लाइन प्रिंट"
+          ]
+        },
+        {
+          id: "off499",
+          isSinglePrint10: false,
+          name: "3. Office / DDO Plan (50–200)",
+          price: 499,
+          limit: 50,
+          badge: "1 Year • 50 Staff (Upgradable)",
+          features: [
+            "1 वर्ष की वैधता • 50 कर्मचारियों का डेटा",
+            "₹999 में 100 व ₹1499 में 200 तक अपग्रेड",
+            "स्थायी ऑफिस नाम, सत्र-वार सर्च व सभी फॉर्म एडिट",
+            "बिना वॉटरमार्क व बिना क्रेडिट लाइन प्रिंट"
+          ]
+        }
+      ];
+
+      // यदि ऑफिस या सिटिजन यूज़र 100/200 अपग्रेड देखना चाहे तो अतिरिक्त कार्ड भी दिखाएँ
+      if (window.activeUser && (window.activeUser.role === "citizen" || window.activeUser.role === "office")) {
+        allPlans.push(
+          {
+            id: "upg100",
+            isSinglePrint10: false,
+            name: "Upgrade: 100 Employees Plan",
+            price: 999,
+            limit: 100,
+            badge: "1 Year • 100 Staff",
+            features: [
+              "1 वर्ष वैधता • 100 कर्मचारियों का डेटा",
+              "Save, Update, Search, Edit व बिना वॉटरमार्क प्रिंट"
+            ]
+          },
+          {
+            id: "upg200",
+            isSinglePrint10: false,
+            name: "Upgrade: 200 Employees Plan",
+            price: 1499,
+            limit: 200,
+            badge: "1 Year • 200 Staff",
+            features: [
+              "1 वर्ष वैधता • 200 कर्मचारियों का डेटा",
+              "Save, Update, Search, Edit व बिना वॉटरमार्क प्रिंट"
+            ]
+          }
+        );
       }
 
-      plans.forEach((p, idx) => {
+      const defaultIdx = window.planModalOpenedFromPrint ? 0 : 1;
+
+      allPlans.forEach((p, idx) => {
         const div = document.createElement("div");
-        div.className = "plan-box" + (idx === 0 ? " selected" : "");
+        div.className = "plan-box" + (idx === defaultIdx ? " selected" : "");
+        const featHtml = p.features.map(f => `<li>${f}</li>`).join("");
         div.innerHTML = `
+          <div style="font-size:10.5px; font-weight:700; color:#0284c7; margin-bottom:2px;">${p.badge}</div>
           <div class="bold" style="font-size:13px; color:#0f294a;">${p.name}</div>
-          <div class="bold" style="font-size:18px; color:#0d8a55; margin:4px 0;">₹${p.price} <small style="font-size:11px; color:#475569;">/ 1 Year</small></div>
-          <div style="font-size:11px; color:#334155;">${p.desc}</div>
+          <div class="bold" style="font-size:18px; color:#0d8a55; margin:4px 0;">₹${p.price}</div>
+          <ul class="plan-feature-list">${featHtml}</ul>
         `;
         div.onclick = () => {
           document.querySelectorAll(".plan-box").forEach(b => b.classList.remove("selected"));
           div.classList.add("selected");
           window.selectedPlanConfig = p;
+          document.getElementById("selectedPlanTitleLabel").textContent = p.name;
           document.getElementById("selectedPlanAmountLabel").textContent = `₹${p.price}`;
+          document.getElementById("btnSubmitUtrAction").textContent = p.isSinglePrint10
+            ? "UTR सबमिट करें व बिना वॉटरमार्क Print करें"
+            : "UTR सबमिट करें व प्लान सक्रिय करें";
+          start20SecondQrTimer();
         };
         container.appendChild(div);
-        if (idx === 0) {
+
+        if (idx === defaultIdx) {
           window.selectedPlanConfig = p;
+          document.getElementById("selectedPlanTitleLabel").textContent = p.name;
           document.getElementById("selectedPlanAmountLabel").textContent = `₹${p.price}`;
+          document.getElementById("btnSubmitUtrAction").textContent = p.isSinglePrint10
+            ? "UTR सबमिट करें व बिना वॉटरमार्क Print करें"
+            : "UTR सबमिट करें व प्लान सक्रिय करें";
         }
       });
 
       document.getElementById("planModal").style.display = "flex";
+      start20SecondQrTimer();
+    };
+
+    // प्रिंट से पहले सभी जरूरी फ़ील्ड की जाँच
+    function getMissingRequiredFields() {
+      window.syncMetaInputs();
+      const m = window.currentPayload.meta || {};
+      const office = (document.getElementById("topOfficeInput").value || "").trim();
+      const missing = [];
+
+      if (!office) missing.push("• ऑफिस का नाम (Office Name)");
+      if (!(m.empName || "").trim()) missing.push("• कर्मचारी का नाम (Employee Name)");
+      if (!(m.designation || "").trim()) missing.push("• पद (Designation)");
+      if (!(m.empCode || "").trim()) missing.push("• एम्प्लॉई कोड (Treasury / Emp Code)");
+      if (!(m.uniqueId || "").trim()) missing.push("• यूनिक ID (Unique ID)");
+      if (!(m.mobile || "").trim()) missing.push("• मोबाइल नंबर (Mobile No.)");
+      if (!(m.ifsc || "").trim()) missing.push("• बैंक IFSC कोड (IFSC Code)");
+      if (!(m.pan || "").trim()) missing.push("• पैन नंबर (PAN No.)");
+      if (!(m.bankAcc || "").trim()) missing.push("• बैंक खाता नंबर (Bank A/c No.)");
+
+      return missing;
     }
 
-    function openNoWatermarkPayModal(docType) {
-      window.pendingNoWmDocType = docType;
-      document.getElementById("noWatermarkModal").style.display = "flex";
-    }
-
-    function printWithWatermarkDirect(docType) {
-      const withoutWm = window.hasValidActivePlan();
-      window.executeActualPrint(docType, withoutWm);
-    }
-
-    function handleNoWatermarkPrintClick(docType) {
-      if (window.hasValidActivePlan()) {
-        window.executeActualPrint(docType, true);
+    window.initiateSmartPrint = function (docType) {
+      window.pendingPrintDocType = docType || "payslip";
+      const missingList = getMissingRequiredFields();
+      if (missingList.length > 0) {
+        document.getElementById("missingFieldsListBox").innerHTML = missingList.join("<br/>");
+        document.getElementById("missingPrintConfirmDialog").style.display = "flex";
         return;
       }
-      window.pendingNoWmDocType = docType;
-      document.getElementById("noWatermarkModal").style.display = "flex";
+      continuePrintFlowAfterValidation();
+    };
+
+    window.closeMissingPrintDialog = function () {
+      document.getElementById("missingPrintConfirmDialog").style.display = "none";
+    };
+
+    window.proceedAfterMissingConfirm = function () {
+      closeMissingPrintDialog();
+      continuePrintFlowAfterValidation();
+    };
+
+    function continuePrintFlowAfterValidation() {
+      if (window.hasValidActivePlan()) {
+        // प्लान सक्रिय होने पर सीधे बिना वॉटरमार्क व बिना क्रेडिट प्रिंट
+        window.executeActualPrint(window.pendingPrintDocType, true);
+      } else {
+        // बिना प्लान वाले यूज़र को सभी प्लान, ₹10 विकल्प व वॉटरमार्क प्रिंट का विकल्प दिखाएँ
+        window.openPlanModal("print");
+      }
     }
+
+    window.printDirectlyWithWatermarkFromModal = function () {
+      window.closePlanModal();
+      window.executeActualPrint(window.pendingPrintDocType || "payslip", false);
+    };
 
     window.executeActualPrint = function (docType, withoutWatermark) {
       document.body.classList.remove("no-watermark-mode");
@@ -2284,12 +2484,12 @@
         cPay.classList.toggle("hidden", prevStates[0]);
         c16.classList.toggle("hidden", prevStates[1]);
         c12c.classList.toggle("hidden", prevStates[2]);
-      }, 400);
+      }, 450);
     };
 
     function guardedAddCustomRow() {
       if (!window.hasValidActivePlan()) {
-        openPlanModal();
+        openPlanModal("upgrade");
         window.showOkMessage("प्लान आवश्यक", "वेतन/एरियर एडिट या जोड़ने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
@@ -2298,7 +2498,7 @@
 
     function guardedOpenFebCheck() {
       if (!window.hasValidActivePlan()) {
-        openPlanModal();
+        openPlanModal("upgrade");
         window.showOkMessage("प्लान आवश्यक", "माह फरवरी का वेतन जोड़ने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
@@ -2307,7 +2507,7 @@
 
     function openEditRowModal(idx) {
       if (!window.hasValidActivePlan()) {
-        openPlanModal();
+        openPlanModal("upgrade");
         window.showOkMessage("प्लान आवश्यक", "पे-स्लिप में मैनुअल सुधार (Edit) करने के लिए पहले प्लान सक्रिय करें।");
         return;
       }
@@ -2427,20 +2627,60 @@
       document.querySelectorAll(".scalable-doc").forEach(el => { el.style.zoom = sc / 100; });
     }
 
+    // मैनुअल ऑफिस नाम बदलते ही सबसे ऊपर की हेडिंग और पेस्लिप का ऑफिस बॉक्स दोनों तुरंत अपडेट होंगे
     window.applyTopOfficeChange = function () {
       const val = (document.getElementById("topOfficeInput").value || "").trim();
       window.currentPayload.office = val;
-      const ddoName = (window.currentPayload.meta && window.currentPayload.meta.ddoName) ? window.currentPayload.meta.ddoName : "";
-      document.getElementById("mOffice").textContent = ddoName ? `${val} (DDO: ${ddoName})` : val;
+      window.currentPayload.heading = val ? val.toUpperCase() : "ANNUAL PAY SLIP";
+      document.getElementById("lblHeading").textContent = window.currentPayload.heading;
+      const slipOfficeEl = document.getElementById("mOfficeInput");
+      if (slipOfficeEl && slipOfficeEl.value !== val) {
+        slipOfficeEl.value = val;
+      }
       syncForms();
     };
 
+    window.syncOfficeFromSlip = function (val) {
+      const cleanVal = (val || "").trim();
+      document.getElementById("topOfficeInput").value = val;
+      window.currentPayload.office = cleanVal;
+      window.currentPayload.heading = cleanVal ? cleanVal.toUpperCase() : "ANNUAL PAY SLIP";
+      document.getElementById("lblHeading").textContent = window.currentPayload.heading;
+      syncForms();
+    };
+
+    // कर्मचारी की सभी जानकारियाँ (Mobile, IFSC, PAN, DDO, Bank, Place आदि) एक साथ सिंक
     window.syncMetaInputs = function () {
       window.currentPayload.meta = window.currentPayload.meta || {};
-      window.currentPayload.meta.empName = document.getElementById("mEmpName").value || "";
-      window.currentPayload.meta.designation = document.getElementById("mDesig").value || "";
-      window.currentPayload.meta.uniqueId = document.getElementById("mUniqueId").value || "";
-      window.currentPayload.meta.empCode = document.getElementById("mEmpCode").value || "";
+      const m = window.currentPayload.meta;
+
+      m.empName = document.getElementById("mEmpName").value || "";
+      m.designation = document.getElementById("mDesig").value || "";
+      m.uniqueId = document.getElementById("mUniqueId").value || "";
+      m.empCode = document.getElementById("mEmpCode").value || "";
+      m.ddoCode = document.getElementById("mDdoCode").value || "";
+      m.ddoName = document.getElementById("mDdoName").value || "";
+      m.ddoPan = document.getElementById("mDdoPan").value || "";
+      m.bankAcc = document.getElementById("mBank").value || "";
+      m.treasury = document.getElementById("mPlace").value || "";
+      m.ifsc = document.getElementById("mIfsc").value || "";
+      m.pan = document.getElementById("mPan").value || "";
+      m.contribType = document.getElementById("mContrib").value || "";
+      m.category = document.getElementById("mCat").value || "";
+      m.mobile = document.getElementById("mMobile").value || "";
+
+      window.currentPayload.office = (document.getElementById("topOfficeInput").value || "").trim();
+      window.currentPayload.heading = window.currentPayload.office
+        ? window.currentPayload.office.toUpperCase()
+        : "ANNUAL PAY SLIP";
+
+      window.currentPayload.extra = {
+        hraExempt: Math.max(0, Number(document.getElementById("inpHraExempt").value || 0)),
+        otherIncome: Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0)),
+        febBalanceTds: Math.max(0, Number(document.getElementById("inpFebTds").value || 0)),
+        certifyingOfficer: document.getElementById("inpDdoOfficer").value || ""
+      };
+
       syncForms();
     };
 
@@ -2560,17 +2800,24 @@
       const grab = (p) => { const m = text.match(p); return m ? m[1].trim() : ""; };
       const fy = grab(/Report For Financial Year\s*:\s*([^\n\r]+)/i) || document.getElementById("sessionSelect").value || "2025-2026";
       const { fy: matchedFy, rule } = getTaxRuleForFy(fy);
+      const gpfPranVal = grab(/GPF\/DPF\/PRAN A\/c No\.\s*:\s*([^\n\r]+)/i);
 
       return {
-        ddoCode: grab(/DDO Code\s*:\s*([^\n\r]+)/i) || "3302003009",
-        ddoName: grab(/DDO Name\s*:\s*([^\n\r]+)/i) || "B.E.O.REHLI",
-        treasury: grab(/Treasury Location\s*:\s*([^\n\r]+)/i) || "Sagar Treasury",
+        ddoCode: grab(/DDO Code\s*:\s*([^\n\r]+)/i) || "",
+        ddoName: grab(/DDO Name\s*:\s*([^\n\r]+)/i) || "",
+        ddoPan: document.getElementById("mDdoPan").value || "",
+        treasury: grab(/Treasury Location\s*:\s*([^\n\r]+)/i) || "",
         empName: grab(/Employee Name\s*:\s*([^\n\r]+)/i),
         empCode: grab(/Employee Code\s*:\s*([^\n\r]+)/i),
-        uniqueId: "",
+        uniqueId: document.getElementById("mUniqueId").value || "",
         designation: grab(/Designation\s*:\s*([^\n\r]+)/i),
-        gpfPran: grab(/GPF\/DPF\/PRAN A\/c No\.\s*:\s*([^\n\r]+)/i),
+        gpfPran: gpfPranVal,
+        contribType: gpfPranVal ? `GPF / PRAN (${gpfPranVal})` : (document.getElementById("mContrib").value || "NPS"),
+        category: document.getElementById("mCat").value || "Normal Individual",
         bankAcc: grab(/Bank A\/c No\.\s*:\s*([^\n\r]+)/i),
+        ifsc: document.getElementById("mIfsc").value || "",
+        pan: document.getElementById("mPan").value || "",
+        mobile: document.getElementById("mMobile").value || "",
         fy: matchedFy,
         ay: rule.ay
       };
@@ -2749,11 +2996,19 @@
         billRows.push(parseBillRow(row, colMap));
       }
 
+      const currentOffice = (document.getElementById("topOfficeInput").value || "").trim();
+
       return {
-        heading: "OFFICE OF THE PRINCIPAL GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR M.P.",
-        office: document.getElementById("topOfficeInput").value || "GOVT. GIRLS HIGHER SECONDARY SCHOOL REHLI, SAGAR",
-        employerLine: "Block Education Officer (B.E.O.), Rehli, Dist. Sagar (M.P.)",
+        heading: currentOffice ? currentOffice.toUpperCase() : "ANNUAL PAY SLIP",
+        office: currentOffice,
+        employerLine: "",
         meta,
+        extra: {
+          hraExempt: Math.max(0, Number(document.getElementById("inpHraExempt").value || 0)),
+          otherIncome: Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0)),
+          febBalanceTds: Math.max(0, Number(document.getElementById("inpFebTds").value || 0)),
+          certifyingOfficer: document.getElementById("inpDdoOfficer").value || meta.ddoName || ""
+        },
         rows: billRows
       };
     }
@@ -2906,30 +3161,47 @@
     window.renderAllDocuments = function (data) {
       window.currentPayload = data;
       const m = data.meta || {};
+      const ex = data.extra || {};
       const fyStr = m.fy || document.getElementById("sessionSelect").value || "2025-2026";
       const { fy: matchedFy, rule } = getTaxRuleForFy(fyStr);
       m.fy = matchedFy;
       m.ay = rule.ay;
 
       const rows = Array.isArray(data.rows) ? data.rows : [];
-      const officeVal = data.office || document.getElementById("topOfficeInput").value || "";
-      document.getElementById("topOfficeInput").value = officeVal;
+      const officeVal = (data.office !== undefined && data.office !== null)
+        ? data.office
+        : (document.getElementById("topOfficeInput").value || "");
 
-      document.getElementById("lblHeading").textContent = data.heading || "";
+      document.getElementById("topOfficeInput").value = officeVal;
+      document.getElementById("mOfficeInput").value = officeVal;
+      document.getElementById("lblHeading").textContent = officeVal ? officeVal.toUpperCase() : "ANNUAL PAY SLIP";
       document.getElementById("lblSubHeading").textContent = `Annual Pay Details For Financial Year ${m.fy}`;
       document.getElementById("lblFy").textContent = m.fy;
       document.getElementById("lblAy").textContent = m.ay;
 
+      // सभी कर्मचारी व DDO इनपुट बॉक्स को पूरी तरह री-पॉप्युलेट करें
       document.getElementById("mEmpName").value = m.empName || "";
-      document.getElementById("mOffice").textContent = m.ddoName ? `${officeVal} (DDO: ${m.ddoName})` : officeVal;
-      document.getElementById("mDdoCode").textContent = m.ddoCode || "";
+      document.getElementById("mDdoCode").value = m.ddoCode || "";
       document.getElementById("mDesig").value = m.designation || "";
-      document.getElementById("mDdoName").textContent = m.ddoName || "";
+      document.getElementById("mDdoName").value = m.ddoName || "";
+      document.getElementById("mDdoPan").value = m.ddoPan || "";
       document.getElementById("mUniqueId").value = m.uniqueId || "";
-      document.getElementById("mBank").textContent = m.bankAcc || "";
-      document.getElementById("mPlace").textContent = m.treasury || "";
+      document.getElementById("mBank").value = m.bankAcc || "";
+      document.getElementById("mPlace").value = m.treasury || "";
       document.getElementById("mEmpCode").value = m.empCode || "";
-      document.getElementById("mContrib").textContent = m.gpfPran ? `GPF / PRAN (${m.gpfPran})` : "NPS";
+      document.getElementById("mIfsc").value = m.ifsc || "";
+      document.getElementById("mPan").value = m.pan || "";
+      document.getElementById("mContrib").value = m.contribType || (m.gpfPran ? `GPF / PRAN (${m.gpfPran})` : "NPS");
+      document.getElementById("mCat").value = m.category || "Normal Individual";
+      document.getElementById("mMobile").value = m.mobile || "";
+
+      if (ex.hraExempt !== undefined) document.getElementById("inpHraExempt").value = ex.hraExempt || "";
+      if (ex.otherIncome !== undefined) document.getElementById("inpOtherIncome").value = ex.otherIncome || "";
+      if (ex.febBalanceTds !== undefined) document.getElementById("inpFebTds").value = ex.febBalanceTds || "";
+      if (ex.certifyingOfficer) document.getElementById("inpDdoOfficer").value = ex.certifyingOfficer;
+      else if (m.ddoName && !document.getElementById("inpDdoOfficer").value) {
+        document.getElementById("inpDdoOfficer").value = m.ddoName;
+      }
 
       checkFebruarySalaryStatus(rows);
 
@@ -3042,13 +3314,16 @@
       const fyStr = m.fy || document.getElementById("sessionSelect").value || "2025-2026";
       const { fy: matchedFy, rule } = getTaxRuleForFy(fyStr);
 
-      const empPan = (document.getElementById("mPan").value || "").trim();
-      const ddoPan = (document.getElementById("mDdoPan").value || "").trim();
+      const empPan = (document.getElementById("mPan").value || m.pan || "").trim();
+      const ddoPan = (document.getElementById("mDdoPan").value || m.ddoPan || "").trim();
+      const ddoCodeVal = (document.getElementById("mDdoCode").value || m.ddoCode || "").trim();
+      const ddoNameVal = (document.getElementById("mDdoName").value || m.ddoName || "").trim();
+      const placeVal = (document.getElementById("mPlace").value || m.treasury || "").trim();
       const officeName = (document.getElementById("topOfficeInput").value || data.office || "").trim();
       const hraExempt = Math.max(0, Number(document.getElementById("inpHraExempt").value || 0));
       const otherIncome = Math.max(0, Number(document.getElementById("inpOtherIncome").value || 0));
       const febBalanceTds = Math.max(0, Number(document.getElementById("inpFebTds").value || 0));
-      const officerText = (document.getElementById("inpDdoOfficer").value || "B.E.O. REHLI").trim();
+      const officerText = (document.getElementById("inpDdoOfficer").value || ddoNameVal || "DDO").trim();
 
       const grossSalary = Math.round(totals.grossSalary || 0);
       const balanceAfterHra = Math.max(0, grossSalary - hraExempt);
@@ -3066,17 +3341,17 @@
         `DETAILS OF SALARY PAID AND ANY OTHER INCOME AND TAX DEDUCTED (FY ${matchedFy} / AY ${rule.ay})`;
 
       document.getElementById("f16Employer").innerHTML =
-        `<b>${officeName}</b><br/>Employer: ${data.employerLine || "Block Education Officer (B.E.O.), Rehli, Dist. Sagar (M.P.)"}<br/>DDO: ${m.ddoName || "B.E.O. REHLI"} | Treasury: ${m.treasury || "Sagar Treasury"}`;
+        `<b>${officeName || "-"}</b><br/>DDO: ${ddoNameVal || "-"} | Treasury / Place: ${placeVal || "-"}`;
       document.getElementById("f16Employee").innerHTML =
-        `<b>${m.empName || ""}</b> (${m.designation || ""})<br/>Office: ${officeName}<br/>Treasury / Emp Code: ${m.empCode || ""}`;
+        `<b>${m.empName || "-"}</b> (${m.designation || "-"})<br/>Office: ${officeName || "-"}<br/>Treasury / Emp Code: ${m.empCode || "-"}`;
       document.getElementById("f16DedPan").textContent = ddoPan || "-";
-      document.getElementById("f16DedTan").textContent = m.ddoCode || "-";
+      document.getElementById("f16DedTan").textContent = ddoCodeVal || "-";
       document.getElementById("f16EmpPan").textContent = empPan || "-";
       document.getElementById("f16Period").textContent = `Financial Year: ${matchedFy}`;
       document.getElementById("f16Ay").textContent = `Assessment Year: ${rule.ay}`;
 
       document.getElementById("f16VerOfficer").textContent = officerText;
-      document.getElementById("f16VerDesig").textContent = m.ddoName || "B.E.O. REHLI";
+      document.getElementById("f16VerDesig").textContent = ddoNameVal || "DDO";
       document.getElementById("f16VerTax").textContent = fmtNum(totalTdsPaid);
       document.getElementById("f16SigOfficer").textContent = officerText;
 
@@ -3121,7 +3396,7 @@
       document.getElementById("f12Ay").textContent = rule.ay;
       document.getElementById("f12EmpName").textContent = `${m.empName || ""} — ${m.designation || ""}`;
       document.getElementById("f12EmpPan").textContent = empPan || "-";
-      document.getElementById("f12Office").textContent = `${officeName} (${m.ddoName || "B.E.O. REHLI"})`;
+      document.getElementById("f12Office").textContent = `${officeName || "-"} (${ddoNameVal || "-"})`;
       document.getElementById("f12SigEmp").textContent = m.empName || "";
 
       const regularSalarySum = Math.round(totals.basicPay + totals.gradePay + totals.da + totals.ca + totals.cca + totals.hra + totals.interimRelief);
