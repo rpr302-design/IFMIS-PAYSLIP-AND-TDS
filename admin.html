@@ -3,59 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel — IFMIS Payslip &amp; TDS (Created by Rehli Technical Roshan Prajapati)</title>
+  <title>Modern Admin Dashboard — IFMIS Payslip &amp; TDS (Created by Rehli Technical Roshan Prajapati)</title>
   <style>
     :root {
-      --primary: #0f294a;
-      --accent: #0d8a55;
+      --primary: #0f172a;
+      --primary-2: #1e3a8a;
+      --accent: #059669;
       --danger: #dc2626;
       --warn: #d97706;
       --blue: #0284c7;
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --card: #ffffff;
-      --border: #cbd5e1;
+      --border: #e2e8f0;
       --text: #0f172a;
+      --muted: #64748b;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
 
     .admin-header {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
       color: #ffffff;
-      padding: 12px 18px;
+      padding: 14px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
 
-    .admin-title { font-size: 16px; font-weight: 800; }
+    .admin-title { font-size: 17px; font-weight: 800; letter-spacing: 0.3px; }
     .admin-sub { font-size: 12px; color: #fde047; font-weight: 700; margin-top: 2px; }
 
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
     button, select, input[type="text"], input[type="number"], input[type="password"] {
-      border-radius: 5px;
+      border-radius: 7px;
       font-size: 12px;
       font-family: inherit;
     }
 
     button {
       border: none;
-      padding: 7px 11px;
+      padding: 7px 12px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
     }
 
+    button:hover:not(:disabled) { transform: translateY(-1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-white { background: #ffffff; color: var(--primary); }
@@ -63,77 +70,78 @@
     .btn-red { background: var(--danger); color: #ffffff; }
     .btn-amber { background: var(--warn); color: #ffffff; }
     .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-dark { background: #1e293b; color: #ffffff; }
 
     .container {
-      max-width: 1460px;
-      margin: 12px auto 28px;
-      padding: 0 12px;
+      max-width: 1480px;
+      margin: 16px auto 32px;
+      padding: 0 14px;
     }
 
     .lock-card {
-      max-width: 400px;
-      margin: 60px auto;
+      max-width: 410px;
+      margin: 70px auto;
       background: #ffffff;
       border: 1px solid var(--border);
-      border-top: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 20px;
+      border-top: 5px solid var(--primary-2);
+      border-radius: 14px;
+      padding: 24px;
       text-align: center;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
     }
 
     .lock-card input {
       width: 100%;
-      border: 1px solid #94a3b8;
-      padding: 8px 10px;
-      margin: 10px 0 12px;
+      border: 1px solid #cbd5e1;
+      padding: 9px 12px;
+      margin: 12px 0;
       font-weight: 700;
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .stat-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--blue);
-      border-radius: 8px;
-      padding: 10px 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      border-top: 4px solid var(--blue);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s;
+      transition: transform 0.15s, box-shadow 0.15s;
     }
 
     .stat-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09);
     }
 
     .stat-card.active-filter {
-      outline: 2px solid var(--primary);
+      outline: 2px solid var(--primary-2);
       background: #eff6ff;
     }
 
-    .stat-card.green { border-left-color: var(--accent); }
-    .stat-card.amber { border-left-color: var(--warn); }
-    .stat-card.red { border-left-color: var(--danger); }
-    .stat-card.navy { border-left-color: var(--primary); }
+    .stat-card.green { border-top-color: var(--accent); }
+    .stat-card.amber { border-top-color: var(--warn); }
+    .stat-card.red { border-top-color: var(--danger); }
+    .stat-card.navy { border-top-color: var(--primary); }
 
-    .stat-label { font-size: 11.5px; color: #475569; font-weight: 700; }
-    .stat-val { font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 4px; }
-    .stat-hint { font-size: 10.5px; color: #0284c7; margin-top: 3px; font-weight: 600; }
+    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 21px; font-weight: 800; color: var(--text); margin-top: 5px; }
+    .stat-hint { font-size: 10.5px; color: var(--blue); margin-top: 4px; font-weight: 600; }
 
     .box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       overflow-x: auto;
     }
 
@@ -142,18 +150,18 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid #e2e8f0;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .box-title { font-size: 14px; font-weight: 800; color: var(--primary); }
+    .box-title { font-size: 14.5px; font-weight: 800; color: var(--primary); }
 
-    .controls-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .controls-inline { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .controls-inline input, .controls-inline select {
-      border: 1px solid #94a3b8;
-      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      padding: 6px 9px;
       background: #ffffff;
     }
 
@@ -164,29 +172,30 @@
     }
 
     th, td {
-      border: 1px solid #cbd5e1;
-      padding: 5px 6px;
+      border: 1px solid #e2e8f0;
+      padding: 6px 7px;
       vertical-align: middle;
     }
 
-    th { background: #e2e8f0; font-weight: 700; text-align: left; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; text-align: left; }
+    tbody tr:hover { background: #f8fafc; }
     .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .center { text-align: center; }
     .bold { font-weight: 700; }
 
-    .pill-pending { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
-    .pill-verified { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
-    .pill-rejected { background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
-    .pill-blocked { background: #1e293b; color: #ffffff; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
-    .pill-active { background: #dbeafe; color: #1e40af; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+    .pill-pending { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 10.5px; }
+    .pill-verified { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 10.5px; }
+    .pill-rejected { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 10.5px; }
+    .pill-blocked { background: #0f172a; color: #ffffff; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 10.5px; }
+    .pill-active { background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 10.5px; }
 
     .two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 14px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .two-col { grid-template-columns: 1fr; }
     }
 
@@ -196,7 +205,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
       font-size: 12px;
       font-weight: 700;
     }
@@ -214,27 +223,27 @@
 
     .modal-card {
       background: #ffffff;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
-      border-radius: 10px;
-      padding: 16px;
-      border-top: 4px solid var(--primary);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      border-radius: 12px;
+      padding: 18px;
+      border-top: 4px solid var(--primary-2);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.25);
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 9px;
       margin-top: 10px;
     }
 
     .field-group { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
     .field-group label { font-weight: 700; }
-    .field-group input, .field-group select { border: 1px solid #94a3b8; padding: 6px 8px; }
+    .field-group input, .field-group select { border: 1px solid #cbd5e1; padding: 6px 8px; }
 
     .hidden { display: none !important; }
-    .footer-credit { text-align: center; font-size: 12px; font-weight: 700; color: #475569; padding: 12px 0 24px; }
+    .footer-credit { text-align: center; font-size: 12px; font-weight: 700; color: #475569; padding: 14px 0 24px; }
 
     @media print {
       .admin-header, .controls-inline, .pager-bar, button, .action-col, .footer-credit {
@@ -249,7 +258,7 @@
 
   <div class="admin-header">
     <div>
-      <div class="admin-title">ADMIN CONTROL &amp; VERIFICATION PANEL (quiz-50de6)</div>
+      <div class="admin-title">MODERN ADMIN DASHBOARD &amp; SECURITY CONTROL (quiz-50de6)</div>
       <div class="admin-sub">Created by Rehli Technical Roshan Prajapati</div>
     </div>
     <div class="btn-row" id="adminTopActions" style="display:none;">
@@ -268,18 +277,18 @@
 
   <!-- Admin PIN Lock Screen -->
   <div id="adminLockScreen" class="lock-card">
-    <div class="bold" style="font-size:16px; color:#0f294a;">एडमिन लॉगिन (Admin PIN)</div>
-    <div style="font-size:12px; color:#475569; margin-top:4px;">
-      पेमेंट वेरिफिकेशन, यूज़र प्रबंधन, रोल आँकड़े और रिपोर्ट देखने के लिए PIN दर्ज करें
+    <div class="bold" style="font-size:17px; color:#0f172a;">एडमिन डैशबोर्ड लॉगिन</div>
+    <div style="font-size:12px; color:#64748b; margin-top:4px;">
+      पेमेंट वेरिफिकेशन, IP सुरक्षा, पासवर्ड रिकवरी व यूज़र प्रबंधन
     </div>
-    <input type="password" id="adminLoginPin" placeholder="Admin PIN (Default: 1234)" />
+    <input type="password" id="adminLoginPin" placeholder="Admin PIN दर्ज करें" />
     <button class="btn-green" style="width:100%; padding:9px;" onclick="verifyAdminLoginPin()">प्रवेश करें (Unlock)</button>
   </div>
 
   <!-- Main Admin Dashboard -->
   <div id="adminMainContent" class="container hidden">
 
-    <!-- 1. संख्यात्मक आँकड़े (क्लिक करने पर संबंधित सूची फ़िल्टर होती है) -->
+    <!-- 1. संख्यात्मक आँकड़े -->
     <div class="stats-grid">
       <div class="stat-card navy" id="card_all" onclick="applyCardFilter('ALL')">
         <div class="stat-label">कुल रजिस्टर्ड यूज़र</div>
@@ -311,6 +320,12 @@
         <div class="stat-hint">क्लिक करें: Rejected/Blocked</div>
       </div>
 
+      <div class="stat-card red" onclick="scrollToIpSecurity()">
+        <div class="stat-label">ब्लॉक / संदिग्ध IP</div>
+        <div class="stat-val" id="stBlockedIpCount">0</div>
+        <div class="stat-hint">क्लिक करें: IP सुरक्षा पैनल</div>
+      </div>
+
       <div class="stat-card navy" id="card_emp" onclick="applyCardFilter('ROLE_EMPLOYEE')">
         <div class="stat-label">Employee (कर्मचारी)</div>
         <div class="stat-val" id="stRoleEmployee">0</div>
@@ -330,24 +345,62 @@
       </div>
 
       <div class="stat-card green" onclick="applyCardFilter('VERIFIED_PAY')">
-        <div class="stat-label">वेरिफाइड कुल राशि (केवल Verified)</div>
+        <div class="stat-label">वेरिफाइड कुल राशि</div>
         <div class="stat-val" id="stVerifiedAmount">₹0</div>
-        <div class="stat-hint">Pending/Rejected शामिल नहीं</div>
+        <div class="stat-hint">केवल Verified शामिल</div>
       </div>
 
       <div class="stat-card amber" onclick="applyCardFilter('PENDING_PAY')">
-        <div class="stat-label">पेंडिंग राशि (जोड़ी नहीं गई)</div>
+        <div class="stat-label">पेंडिंग राशि</div>
         <div class="stat-val" id="stPendingAmount">₹0</div>
         <div class="stat-hint">Verify होने पर जुड़ेगी</div>
       </div>
     </div>
 
-    <!-- 2. पेंडिंग / पेमेंट वेरिफिकेशन लिस्ट (Verify / Reject) -->
+    <!-- 2. IP सुरक्षा व गलत UTR चेतावनी सीमा सेटिंग्स (इंडेक्स कोड से जुड़ी) -->
+    <div class="box" id="ipSecurityBox">
+      <div class="box-head">
+        <div class="box-title">🛡️ IP ट्रैकिंग, गलत UTR सीमा व IP Block प्रबंधन</div>
+        <div class="controls-inline">
+          <label class="bold" style="font-size:12px;">गलत UTR चेतावनी सीमा (प्रयास):</label>
+          <input type="number" id="cfgMaxInvalidUtr" min="1" max="20" value="3" style="width:65px; font-weight:700;" />
+          <label class="bold" style="font-size:12px;">सीमा पार होने पर Auto-Block?</label>
+          <select id="cfgAutoBlockIp" style="font-weight:700;">
+            <option value="false">नहीं (केवल चेतावनी संदेश दें)</option>
+            <option value="true">हाँ (IP अपने आप Block करें)</option>
+          </select>
+          <button class="btn-green" onclick="saveIpPolicyConfig()">नियम सेव करें</button>
+        </div>
+      </div>
+
+      <div class="controls-inline" style="margin-bottom:10px;">
+        <input type="text" id="manualBlockIpInput" placeholder="मैनुअल IP पता लिखें (जैसे: 103.21.244.10)" style="width:240px;" />
+        <button class="btn-red" onclick="manualBlockIpAddress()">IP Block करें</button>
+        <input type="text" id="ipSearchInput" placeholder="IP या मोबाइल खोजें..." oninput="renderIpSecurityTable()" style="width:190px;" />
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>IP Address</th>
+            <th>गलत UTR प्रयास</th>
+            <th>अंतिम गलत UTR / कारण</th>
+            <th>अंतिम मोबाइल / समय</th>
+            <th>IP स्थिति</th>
+            <th class="action-col">कार्रवाई (Block / Unblock)</th>
+          </tr>
+        </thead>
+        <tbody id="ipSecurityTbody"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. पेमेंट वेरिफिकेशन लिस्ट -->
     <div class="box">
       <div class="box-head">
         <div class="box-title">पेमेंट वेरिफिकेशन लिस्ट (केवल Verified राशि कुल योग में जुड़ती है)</div>
         <div class="controls-inline">
-          <input type="text" id="paySearchInput" placeholder="UTR, Mobile या User ID खोजें..." oninput="renderPaymentsSection()" style="width:200px;" />
+          <input type="text" id="paySearchInput" placeholder="UTR, Mobile, IP या ID खोजें..." oninput="renderPaymentsSection()" style="width:210px;" />
           <select id="payStatusFilter" onchange="renderPaymentsSection()">
             <option value="Pending" selected>केवल Pending</option>
             <option value="ALL">सभी पेमेंट</option>
@@ -364,7 +417,7 @@
             <th>दिनांक / समय</th>
             <th>यूज़र नाम / ID</th>
             <th>मोबाइल</th>
-            <th>Role</th>
+            <th>IP Address</th>
             <th>सत्र</th>
             <th>Plan / Type</th>
             <th>Amount</th>
@@ -377,7 +430,27 @@
       </table>
     </div>
 
-    <!-- 3. रिजेक्ट किए गए यूज़र की सूची (नाम, मोबाइल नंबर, Role, UTR व 50 प्रति पेज) -->
+    <!-- 4. पासवर्ड रिकवरी अनुरोध लॉग (नाम व पहचान सत्यापन) -->
+    <div class="box">
+      <div class="box-head">
+        <div class="box-title">पासवर्ड रिकवरी लॉग (Name &amp; Verification Log)</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>समय</th>
+            <th>मोबाइल</th>
+            <th>दर्ज नाम</th>
+            <th>IP Address</th>
+            <th>स्थिति</th>
+          </tr>
+        </thead>
+        <tbody id="recoveryLogsTbody"></tbody>
+      </table>
+    </div>
+
+    <!-- 5. रिजेक्ट किए गए यूज़र की सूची (50 प्रति पेज) -->
     <div class="box">
       <div class="box-head">
         <div class="box-title" style="color:#991b1b;">रिजेक्ट किए गए यूज़र की सूची (Rejected Users List)</div>
@@ -411,7 +484,7 @@
       </div>
     </div>
 
-    <!-- 4. माह-वार व वर्ष-वार रिपोर्ट (केवल Verified राशि कुल योग में) -->
+    <!-- 6. माह-वार व वर्ष-वार रिपोर्ट -->
     <div class="two-col">
       <div class="box">
         <div class="box-head">
@@ -439,7 +512,7 @@
             <tr>
               <th>माह (YYYY-MM)</th>
               <th>Verified पेमेंट</th>
-              <th>Pending राशि (जोड़ी नहीं गई)</th>
+              <th>Pending राशि</th>
               <th>Verified राशि (₹)</th>
             </tr>
           </thead>
@@ -448,7 +521,7 @@
       </div>
     </div>
 
-    <!-- 5. सभी यूज़र प्रबंधन (एक बार में केवल 50 यूज़र लोड + पेजिनेशन) -->
+    <!-- 7. सभी यूज़र प्रबंधन (एक बार में 50 लोड + पेजिनेशन) -->
     <div class="box">
       <div class="box-head">
         <div class="box-title" id="usersSectionTitle">सभी यूज़र प्रबंधन (एक बार में अधिकतम 50 यूज़र लोड)</div>
@@ -494,12 +567,12 @@
     <div class="footer-credit">Created by Rehli Technical Roshan Prajapati</div>
   </div>
 
-  <!-- यूज़र सुधार व ID / Password बदलने का मोडल -->
+  <!-- यूज़र सुधार मोडल -->
   <div class="modal-backdrop" id="editUserModal">
     <div class="modal-card">
       <div class="box-head">
         <div class="box-title">यूज़र विवरण व ID / Password बदलें</div>
-        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeEditUserModal()">✕</button>
+        <button class="btn-white" style="border:1px solid #94a3b8;" onclick="closeEditUserModal()">✕</button>
       </div>
 
       <div class="form-grid">
@@ -512,11 +585,11 @@
           <input type="text" id="euName" />
         </div>
         <div class="field-group">
-          <label>नया / वर्तमान User ID</label>
+          <label>User ID</label>
           <input type="text" id="euUserId" />
         </div>
         <div class="field-group">
-          <label>नया / वर्तमान Password</label>
+          <label>Password</label>
           <input type="text" id="euPassword" />
         </div>
         <div class="field-group">
@@ -545,7 +618,7 @@
         </div>
         <div class="field-group">
           <label>Plan Expiry (YYYY-MM-DD)</label>
-          <input type="text" id="euExpiry" placeholder="2027-12-09" />
+          <input type="text" id="euExpiry" />
         </div>
         <div class="field-group">
           <label>स्थायी ऑफिस नाम</label>
@@ -554,7 +627,7 @@
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-        <button class="btn-light" style="border:1px solid #94a3b8;" onclick="closeEditUserModal()">रद्द करें</button>
+        <button class="btn-white" style="border:1px solid #94a3b8;" onclick="closeEditUserModal()">रद्द करें</button>
         <button class="btn-green" onclick="saveUserChangesAdmin()">सुधार सेव करें</button>
       </div>
     </div>
@@ -563,7 +636,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, getDocs, updateDoc, deleteDoc
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -583,6 +656,9 @@
     const USERS_COL = "ifmis_users";
     const RECORDS_COL = "ifmis_payslip_records";
     const PAYMENTS_COL = "ifmis_payments";
+    const IP_SECURITY_COL = "ifmis_ip_security";
+    const SYSTEM_CONFIG_DOC = "ifmis_system_config/global_policy";
+    const RECOVERY_LOGS_COL = "ifmis_recovery_logs";
 
     const ADMIN_PIN = "1234";
     const PAGE_SIZE_50 = 50;
@@ -590,6 +666,8 @@
     let allUsers = [];
     let allPayments = [];
     let allRecords = [];
+    let allIpLogs = [];
+    let allRecoveryLogs = [];
 
     let activeCardFilter = "ALL";
     let usersPage = 1;
@@ -598,6 +676,14 @@
     function fmtRs(n) {
       return "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
     }
+
+    function ipToDocId(ipStr) {
+      return String(ipStr || "").trim().replace(/[^a-zA-Z0-9._-]/g, "_");
+    }
+
+    window.scrollToIpSecurity = function () {
+      document.getElementById("ipSecurityBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
 
     window.verifyAdminLoginPin = async function () {
       const pin = (document.getElementById("adminLoginPin").value || "").trim();
@@ -619,11 +705,20 @@
     };
 
     window.refreshAdminDashboard = async function () {
-      const [uSnap, pSnap, rSnap] = await Promise.all([
+      const [uSnap, pSnap, rSnap, ipSnap, recLogSnap, cfgSnap] = await Promise.all([
         getDocs(collection(db, USERS_COL)),
         getDocs(collection(db, PAYMENTS_COL)),
-        getDocs(collection(db, RECORDS_COL))
+        getDocs(collection(db, RECORDS_COL)),
+        getDocs(collection(db, IP_SECURITY_COL)),
+        getDocs(collection(db, RECOVERY_LOGS_COL)),
+        getDoc(doc(db, SYSTEM_CONFIG_DOC))
       ]);
+
+      if (cfgSnap.exists()) {
+        const cfg = cfgSnap.data();
+        document.getElementById("cfgMaxInvalidUtr").value = cfg.maxInvalidUtrAttempts || 3;
+        document.getElementById("cfgAutoBlockIp").value = String(!!cfg.autoBlockOnLimit);
+      }
 
       allUsers = [];
       uSnap.forEach(d => allUsers.push(d.data()));
@@ -634,15 +729,134 @@
       allRecords = [];
       rSnap.forEach(d => allRecords.push(d.data()));
 
+      allIpLogs = [];
+      ipSnap.forEach(d => allIpLogs.push(d.data()));
+      allIpLogs.sort((a, b) => (b.invalidUtrCount || 0) - (a.invalidUtrCount || 0));
+
+      allRecoveryLogs = [];
+      recLogSnap.forEach(d => allRecoveryLogs.push(d.data()));
+      allRecoveryLogs.sort((a, b) => String(b.requestedAt || "").localeCompare(String(a.requestedAt || "")));
+
       usersPage = 1;
       rejectedPage = 1;
 
       renderNumericalStats();
+      renderIpSecurityTable();
       renderPaymentsSection();
+      renderRecoveryLogsTable();
       renderRejectedUsersTable();
       renderYearAndMonthReports();
       renderUsersTable();
     };
+
+    window.saveIpPolicyConfig = async function () {
+      const maxAttempts = Math.max(1, Math.min(20, Number(document.getElementById("cfgMaxInvalidUtr").value || 3)));
+      const autoBlock = document.getElementById("cfgAutoBlockIp").value === "true";
+
+      await setDoc(doc(db, SYSTEM_CONFIG_DOC), {
+        maxInvalidUtrAttempts: maxAttempts,
+        autoBlockOnLimit: autoBlock,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+
+      alert(`IP नियम सेव हो गए: अधिकतम गलत UTR प्रयास = ${maxAttempts}, Auto-Block = ${autoBlock ? "चालू" : "बंद"}`);
+    };
+
+    window.manualBlockIpAddress = async function () {
+      const rawIp = (document.getElementById("manualBlockIpInput").value || "").trim();
+      if (!rawIp) {
+        alert("कृपया ब्लॉक करने के लिए IP पता दर्ज करें।");
+        return;
+      }
+      const docId = ipToDocId(rawIp);
+      await setDoc(doc(db, IP_SECURITY_COL, docId), {
+        ip: rawIp,
+        blocked: true,
+        lastReason: "Blocked manually by Admin",
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+
+      document.getElementById("manualBlockIpInput").value = "";
+      await window.refreshAdminDashboard();
+      alert(`IP "${rawIp}" ब्लॉक कर दिया गया है।`);
+    };
+
+    window.toggleIpBlockStatus = async function (rawIp, currentlyBlocked) {
+      const docId = ipToDocId(rawIp);
+      await updateDoc(doc(db, IP_SECURITY_COL, docId), {
+        blocked: !currentlyBlocked,
+        updatedAt: new Date().toISOString()
+      });
+      await window.refreshAdminDashboard();
+      alert(!currentlyBlocked ? `IP "${rawIp}" ब्लॉक किया गया।` : `IP "${rawIp}" अनब्लॉक किया गया।`);
+    };
+
+    function renderIpSecurityTable() {
+      const q = (document.getElementById("ipSearchInput").value || "").trim().toLowerCase();
+      const maxLim = Number(document.getElementById("cfgMaxInvalidUtr").value || 3);
+
+      const list = allIpLogs.filter(item => {
+        if (!q) return true;
+        return (item.ip || "").toLowerCase().includes(q) ||
+          (item.lastMobile || "").toLowerCase().includes(q) ||
+          (item.lastInvalidUtr || "").toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById("ipSecurityTbody");
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="center">कोई IP लॉग नहीं मिला।</td></tr>';
+        return;
+      }
+
+      list.forEach((item, idx) => {
+        const failCount = Number(item.invalidUtrCount || 0);
+        const isBlocked = !!item.blocked;
+        const statusBadge = isBlocked
+          ? '<span class="pill-blocked">Blocked</span>'
+          : (failCount >= maxLim
+            ? '<span class="pill-rejected">Warning Limit Reached</span>'
+            : '<span class="pill-active">Normal</span>');
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="center">${idx + 1}</td>
+          <td class="bold">${item.ip || "-"}</td>
+          <td class="num bold">${failCount} / ${maxLim}</td>
+          <td>${item.lastInvalidUtr || item.lastReason || "-"}</td>
+          <td>${item.lastMobile || "Guest"}<br/><small>${item.updatedAt ? new Date(item.updatedAt).toLocaleString("en-IN") : "-"}</small></td>
+          <td class="center">${statusBadge}</td>
+          <td class="center action-col">
+            <button class="${isBlocked ? "btn-green" : "btn-red"}" style="padding:3px 8px;" onclick="toggleIpBlockStatus('${item.ip}', ${isBlocked})">
+              ${isBlocked ? "Unblock IP" : "Block IP"}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderRecoveryLogsTable() {
+      const tbody = document.getElementById("recoveryLogsTbody");
+      tbody.innerHTML = "";
+      if (allRecoveryLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="center">कोई रिकवरी अनुरोध दर्ज नहीं है।</td></tr>';
+        return;
+      }
+      allRecoveryLogs.slice(0, 50).forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="center">${idx + 1}</td>
+          <td>${r.requestedAt ? new Date(r.requestedAt).toLocaleString("en-IN") : "-"}</td>
+          <td class="bold">${r.mobile || "-"}</td>
+          <td>${r.enteredName || "-"}</td>
+          <td>${r.ip || "-"}</td>
+          <td class="center"><span class="${r.matched ? "pill-verified" : "pill-rejected"}">${r.matched ? "Verified & Reset" : "Mismatch"}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
 
     function getSessionFilterValue() {
       return document.getElementById("adminSessionFilter").value || "ALL_SESSIONS";
@@ -711,6 +925,7 @@
 
       const activePlansCount = sessUsers.filter(u => u.planActive && !u.blocked && u.paymentStatus !== "Rejected").length;
       const rejectedOrBlockedCount = sessUsers.filter(u => u.blocked || u.paymentStatus === "Rejected").length;
+      const blockedIpsCount = allIpLogs.filter(x => !!x.blocked).length;
 
       const empCount = sessUsers.filter(u => u.role === "employee").length;
       const citCount = sessUsers.filter(u => u.role === "citizen").length;
@@ -719,7 +934,6 @@
       const pendingPays = sessPays.filter(p => (p.status || "Pending") === "Pending");
       const verifiedPays = sessPays.filter(p => p.status === "Verified");
 
-      // केवल Verified पेमेंट की राशि ही कुल प्राप्त राशि में जोड़ी जाएगी
       const verifiedAmountTotal = verifiedPays.reduce((s, p) => s + Number(p.amount || 0), 0);
       const pendingAmountTotal = pendingPays.reduce((s, p) => s + Number(p.amount || 0), 0);
 
@@ -728,6 +942,7 @@
       document.getElementById("stPendingCount").textContent = pendingPays.length;
       document.getElementById("stVerifiedCount").textContent = verifiedPays.length;
       document.getElementById("stRejectedBlockedCount").textContent = rejectedOrBlockedCount;
+      document.getElementById("stBlockedIpCount").textContent = blockedIpsCount;
       document.getElementById("stRoleEmployee").textContent = empCount;
       document.getElementById("stRoleCitizen").textContent = citCount;
       document.getElementById("stRoleOffice").textContent = offCount;
@@ -755,6 +970,7 @@
         return (p.utr || "").toLowerCase().includes(q) ||
           (p.mobile || "").toLowerCase().includes(q) ||
           (p.userId || "").toLowerCase().includes(q) ||
+          (p.ip || "").toLowerCase().includes(q) ||
           (u.name || "").toLowerCase().includes(q);
       });
 
@@ -779,7 +995,7 @@
           <td>${dtStr}</td>
           <td><b>${u.name || "-"}</b><br/><small>ID: ${p.userId || "-"}</small></td>
           <td>${p.mobile || "-"}</td>
-          <td>${(p.role || "").toUpperCase()}</td>
+          <td>${p.ip || "-"}</td>
           <td>${p.session || "2025-2026"}</td>
           <td>${p.planName || p.type || "-"}</td>
           <td class="num bold">${fmtRs(p.amount)}</td>
@@ -824,11 +1040,10 @@
       alert("पेमेंट Rejected कर दिया गया है — यूज़र को अब दोबारा प्लान लेना होगा।");
     };
 
-    /* रिजेक्ट किए गए यूज़र की सूची (नाम, मोबाइल नंबर, 50 प्रति पेज) */
     function getRejectedUsersFiltered() {
       const q = (document.getElementById("rejectedSearchInput").value || "").trim().toLowerCase();
       return allUsers.filter(u => {
-        const isRej = u.paymentStatus === "Rejected" || (!u.planActive && u.paymentStatus === "Rejected");
+        const isRej = u.paymentStatus === "Rejected";
         if (!isRej) return false;
         if (!q) return true;
         return (u.name || "").toLowerCase().includes(q) ||
@@ -879,7 +1094,6 @@
       renderRejectedUsersTable();
     };
 
-    /* माह-वार व वर्ष-वार रिपोर्ट (केवल Verified राशि कुल योग में) */
     function renderYearAndMonthReports() {
       const yrMap = {};
       const moMap = {};
@@ -947,7 +1161,6 @@
       if (!moTbody.innerHTML) moTbody.innerHTML = '<tr><td colspan="4" class="center">कोई डेटा नहीं</td></tr>';
     }
 
-    /* सभी यूज़र सूची (एक बार में केवल 50 लोड + पेजिनेशन) */
     function getFilteredUsersList() {
       const q = (document.getElementById("userSearchInput").value || "").trim().toLowerCase();
       const roleF = document.getElementById("userRoleFilter").value;
@@ -1078,12 +1291,12 @@
 
     window.exportVerifiedPaymentsCsv = function () {
       const verifiedOnly = allPayments.filter(p => p.status === "Verified");
-      const headers = ["PayId", "Session", "Mobile", "UserId", "Role", "PlanName", "Amount", "UTR", "Status", "CreatedAt"];
+      const headers = ["PayId", "Session", "Mobile", "UserId", "Role", "PlanName", "Amount", "UTR", "IP", "Status", "CreatedAt"];
       const lines = [headers.join(",")];
       verifiedOnly.forEach(p => {
         const row = [
           p.payId || "", p.session || "", p.mobile || "", p.userId || "", p.role || "",
-          p.planName || "", p.amount || 0, p.utr || "", p.status || "", p.createdAt || ""
+          p.planName || "", p.amount || 0, p.utr || "", p.ip || "", p.status || "", p.createdAt || ""
         ].map(v => `"${String(v).replace(/"/g, '""')}"`);
         lines.push(row.join(","));
       });
